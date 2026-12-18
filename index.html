@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Dear Santa - 龍安國小寫英文信給聖誕老公公</title>
+  <link rel="icon" type="image/png" href="longan-logo.png">
+  <link rel="apple-touch-icon" href="longan-logo.png">
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
@@ -611,122 +613,42 @@
 
     const FALLBACK_DATA = {
       cards: [
-        { id: "airmail", title: "北極航空信", subtitle: "經典紅綠斜紋", emoji: "📮", image: "assets/cards/airmail.png", fallbackClass: "style-airmail" },
-        { id: "snowman", title: "雪人冰晶款", subtitle: "冬季雪花藍", emoji: "⛄", image: "assets/cards/snowman.png", fallbackClass: "style-snowman" },
-        { id: "reindeer", title: "麋鹿森林款", subtitle: "溫暖木質金", emoji: "🦌", image: "assets/cards/reindeer.png", fallbackClass: "style-reindeer" }
+        { id: "ocean-adventure", title: "海底探險款", subtitle: "海龜鯨魚與珊瑚", emoji: "🐠", image: "assets/cards/ocean-adventure.png", fallbackClass: "style-snowman" },
+        { id: "longan-campus", title: "龍小安校園款", subtitle: "龍安專屬吉祥物", emoji: "🏫", image: "assets/cards/longan-campus.png", fallbackClass: "style-reindeer" },
+        { id: "magic-forest", title: "魔法森林款", subtitle: "精靈燈火與城堡", emoji: "🧚", image: "assets/cards/magic-forest.png", fallbackClass: "style-reindeer" },
+        { id: "space-explorer", title: "太空探險款", subtitle: "火箭星球與太空人", emoji: "🚀", image: "assets/cards/space-explorer.png", fallbackClass: "style-snowman" },
+        { id: "snowy-christmas", title: "雪夜聖誕款", subtitle: "紅綠斜紋與聖誕樹", emoji: "🎄", image: "assets/cards/snowy-christmas.png", fallbackClass: "style-airmail" }
       ],
       grades: {
         low: {
           defaultZhuyin: true,
           lines: [
             { segments: [{ text: "Dear Santa,", rt: "" }], zh: "親愛的聖誕老公公：" },
-            { segments: [{ text: "I", rt: "ㄞ" }, { text: "am", rt: "ㄝ姆" }], blankId: "age", afterSegments: [{ text: "years old.", rt: "ㄧ兒 歐德" }], zh: "我今年幾歲。" },
-            { segments: [{ text: "I", rt: "ㄞ" }, { text: "like", rt: "萊克" }], blankId: "like", afterSegments: [{ text: ".", rt: "" }], zh: "我喜歡……。" },
-            { segments: [{ text: "I", rt: "ㄞ" }, { text: "want", rt: "萬特" }, { text: "a", rt: "阿" }], blankId: "gift", afterSegments: [{ text: ".", rt: "" }], zh: "我想要一個……。" },
-            { segments: [{ text: "Merry Christmas!", rt: "" }], zh: "聖誕快樂！" }
+            { segments: [{ text: "I", rt: "ㄞ" }, { text: "am", "rt": "ㄝ姆" }], blankId: "age", afterSegments: [{ text: "years old.", "rt": "ㄧ兒ㄗ 歐ㄉˋ" }], zh: "我今年幾歲。" },
+            { segments: [{ text: "I", rt: "ㄞ" }, { text: "like", "rt": "ㄌㄞˋ ㄎㄜ" }], blankId: "like", afterSegments: [{ text: ".", "rt": "" }], zh: "我喜歡……。" },
+            { segments: [{ text: "I", rt: "ㄞ" }, { text: "want", "rt": "ㄨㄢˋ ㄊㄜ" }, { text: "a", "rt": "ㄚ" }], blankId: "gift", afterSegments: [{ text: ".", "rt": "" }], zh: "我想要一個……。" },
+            { segments: [{ text: "Merry Christmas!", "rt": "" }], zh: "聖誕快樂！" }
           ],
           options: {
             age: [
-              { value: "six", label: "🎈 six", zh: "六歲", rt: "西克斯" },
-              { value: "seven", label: "🧸 seven", zh: "七歲", rt: "賽文" },
-              { value: "eight", label: "⭐ eight", zh: "八歲", rt: "ㄟ特" },
-              { value: "nine", label: "❄️ nine", zh: "九歲", rt: "奈恩" }
+              { value: "six", label: "🎈 six", zh: "六歲", rt: "ㄙㄧˋ ㄎㄙˋ" },
+              { value: "seven", label: "🧸 seven", zh: "七歲", rt: "ㄙㄝˋ ㄨㄣ" },
+              { value: "eight", label: "⭐ eight", zh: "八歲", rt: "ㄟˋ ㄊㄜ" }
             ],
             like: [
-              { value: "snow", label: "❄️ snow", zh: "雪", rt: "斯諾" },
-              { value: "dogs", label: "🐶 dogs", zh: "小狗", rt: "道格斯" },
-              { value: "cats", label: "🐱 cats", zh: "小貓", rt: "凱特斯" },
-              { value: "apples", label: "🍎 apples", zh: "蘋果", rt: "艾波斯" },
-              { value: "cookies", label: "🍪 cookies", zh: "餅乾", rt: "庫奇斯" }
+              { value: "snow", label: "❄️ snow", zh: "雪", rt: "ㄙㄋㄡˋ" },
+              { value: "dogs", label: "🐶 dogs", zh: "小狗", rt: "ㄉㄡˋ ㄍㄗˋ" },
+              { value: "cookies", label: "🍪 cookies", zh: "餅乾", rt: "ㄎㄨˋ ㄎㄧㄗˋ" }
             ],
             gift: [
-              { value: "teddy bear", label: "🧸 teddy bear", zh: "泰迪熊", rt: "泰迪 貝爾" },
-              { value: "robot", label: "🤖 robot", zh: "機器人", rt: "羅伯特" },
-              { value: "ball", label: "⚽ ball", zh: "球", rt: "波爾" },
-              { value: "train", label: "🚂 train", zh: "火車", rt: "崔恩" },
-              { value: "coloring book", label: "🖍️ coloring book", zh: "著色本", rt: "卡勒林 布克" }
-            ]
-          }
-        },
-        mid: {
-          defaultZhuyin: false,
-          lines: [
-            { segments: [{ text: "Dear Santa,", rt: "" }], zh: "親愛的聖誕老公公：" },
-            { segments: [{ text: "I am a", rt: "" }], blankId: "trait", afterSegments: [{ text: "kid.", rt: "" }], zh: "我是個……的孩子。" },
-            { segments: [{ text: "I want a", rt: "" }], blankId: "gift", afterSegments: [{ text: "for Christmas.", rt: "" }], zh: "我想要……當聖誕禮物。" },
-            { segments: [{ text: "Can you bring my", rt: "" }], blankId: "family", afterSegments: [{ text: "a", rt: "" }], blankId2: "familyGift", zh: "你可以帶……給我的……嗎？" },
-            { segments: [], blankId: "question", zh: "想問聖誕老公公的問題" }
-          ],
-          options: {
-            trait: [
-              { value: "good", label: "🌟 good", zh: "乖巧的" },
-              { value: "helpful", label: "🤝 helpful", zh: "樂於助人的" },
-              { value: "kind", label: "💛 kind", zh: "善良的" },
-              { value: "polite", label: "🙏 polite", zh: "有禮貌的" }
-            ],
-            gift: [
-              { value: "bike", label: "🚲 bike", zh: "腳踏車" },
-              { value: "book", label: "📚 book", zh: "故事書" },
-              { value: "puzzle", label: "🧩 puzzle", zh: "拼圖" },
-              { value: "board game", label: "🎲 board game", zh: "桌遊" },
-              { value: "watch", label: "⌚ watch", zh: "手錶" }
-            ],
-            family: [
-              { value: "mom", label: "👩 mom", zh: "媽媽" },
-              { value: "dad", label: "👨 dad", zh: "爸爸" },
-              { value: "brother", label: "👦 brother", zh: "哥哥/弟弟" },
-              { value: "sister", label: "👧 sister", zh: "姊姊/妹妹" },
-              { value: "grandma", label: "👵 grandma", zh: "奶奶/阿嬤" }
-            ],
-            familyGift: [
-              { value: "camera", label: "📷 camera", zh: "相機" },
-              { value: "mug", label: "☕ mug", zh: "馬克杯" },
-              { value: "scarf", label: "🧣 scarf", zh: "圍巾" },
-              { value: "flowers", label: "💐 flowers", zh: "花束" }
-            ],
-            question: [
-              { value: "How are your reindeer?", label: "🦌 How are your reindeer?", zh: "你的麋鹿好嗎？" },
-              { value: "Is it cold at the North Pole?", label: "🥶 Is it cold at the North Pole?", zh: "北極冷不冷？" },
-              { value: "What do you eat on Christmas Eve?", label: "🍪 What do you eat on Christmas Eve?", zh: "你平安夜吃什麼？" }
-            ]
-          }
-        },
-        high: {
-          defaultZhuyin: false,
-          lines: [
-            { segments: [{ text: "Dear Santa,", rt: "" }], zh: "親愛的聖誕老公公：" },
-            { segments: [{ text: "I worked hard on", rt: "" }], blankId: "effort", afterSegments: [{ text: "this year.", rt: "" }], zh: "我今年努力……。" },
-            { segments: [{ text: "My wish is", rt: "" }], blankId: "wish", afterSegments: [{ text: ".", rt: "" }], zh: "我的願望是……。" },
-            { segments: [], blankId: "question", zh: "進階提問" }
-          ],
-          options: {
-            effort: [
-              { value: "learning English", label: "📖 learning English", zh: "學英文" },
-              { value: "playing sports", label: "🏀 playing sports", zh: "運動" },
-              { value: "helping my classmates", label: "🤝 helping my classmates", zh: "幫助同學" },
-              { value: "practicing music", label: "🎵 practicing music", zh: "練習音樂" }
-            ],
-            wish: [
-              { value: "a new basketball", label: "🏀 a new basketball", zh: "一顆新籃球" },
-              { value: "a comic book", label: "📘 a comic book", zh: "一本漫畫書" },
-              { value: "good health for my family", label: "❤️ good health for my family", zh: "家人健康" },
-              { value: "peace around the world", label: "🌍 peace around the world", zh: "世界和平" }
-            ],
-            question: [
-              { value: "How do you travel around the world in one night?", label: "🛷 How do you travel...", zh: "你如何一晚環遊世界？" },
-              { value: "What do elves do after Christmas?", label: "🧝 What do elves do...", zh: "精靈聖誕節後做什麼？" },
-              { value: "Which country has the biggest snow?", label: "⛄ Which country has...", zh: "哪個國家雪最大？" }
+              { value: "teddy bear", label: "🧸 teddy bear", zh: "泰迪熊", rt: "ㄊㄝˋ ㄉㄧ ㄅㄝˋ ㄦ" },
+              { value: "robot", label: "🤖 robot", zh: "機器人", rt: "ㄌㄡˋ ㄅㄚˋ ㄊㄜ" },
+              { value: "ball", label: "⚽ ball", zh: "球", rt: "ㄅㄡˋ ㄌㄜ" }
             ]
           }
         }
       },
       replyRules: {
-        reindeer: "My reindeer are doing great! Rudolph is ready to fly.",
-        cold: "Yes, it is very snowy and cold at the North Pole!",
-        "Christmas Eve": "I love warm milk and chocolate chip cookies on Christmas Eve!",
-        travel: "With Christmas magic and my sleigh, we fly faster than the wind!",
-        elves: "The elves rest, drink hot cocoa, and plan next year's toys.",
-        snow: "Canada and northern Europe often get huge snowfalls!",
         default: "I am so proud of your English and kindness!"
       }
     };
@@ -734,7 +656,7 @@
     let DB = FALLBACK_DATA;
     let showZh = true;
     let showC2E = false;
-    let santaVoiceStyle = "deep"; // "deep" | "warm"
+    let santaVoiceStyle = "deep";
     let cachedVoices = [];
 
     const state = {
@@ -742,7 +664,7 @@
       studentSeat: "",
       studentName: "",
       gradeGroup: "low",
-      cardStyle: "airmail",
+      cardStyle: "ocean-adventure",
       activeBlank: null,
       answers: {},
       studentLetterPlain: "",
