@@ -168,7 +168,7 @@
       border-radius: 24px;
       padding: 24px 26px 34px;
       position: relative;
-      background-size: 100% 100%;
+      background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
       min-height: 360px;
@@ -182,8 +182,8 @@
 
     /* 卡片波浪留白安全區：避開四邊與底部角色插畫 */
     .letter-paper.has-bg-image {
-      padding: 78px 56px 118px;
-      min-height: 520px;
+      padding: 72px 48px 108px;
+      min-height: 500px;
     }
 
     .letter-paper.has-bg-image .letter-banner {
@@ -194,10 +194,10 @@
 
     .letter-paper.has-bg-image .line-row,
     .letter-paper.has-bg-image .bilingual-list {
-      background-color: rgba(255, 253, 248, 0.9);
+      background-color: rgba(255, 253, 248, 0.93);
       border-radius: 14px;
-      padding: 10px 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     }
 
     .letter-banner {
@@ -258,13 +258,23 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      max-height: 310px;
+      max-height: 320px;
       overflow-y: auto;
+    }
+
+    /* 截圖時展開全部內容，避免捲動裁切 */
+    .dual-grid.is-capturing .bilingual-list {
+      max-height: none;
+      overflow: visible;
+    }
+
+    .dual-grid.is-capturing .letter-paper.has-bg-image {
+      background-size: 100% 100%;
     }
 
     .bilingual-item { border-bottom: 1px dashed #d8cbb4; padding-bottom: 6px; }
     .bilingual-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .bilingual-en { font-size: 15px; font-weight: 700; color: #222; line-height: 1.4; }
+    .bilingual-en { font-size: 15.5px; font-weight: 700; color: #222; line-height: 1.45; }
     .bilingual-en.masked {
       color: #9b3b00;
       background: #fff2c6;
@@ -274,7 +284,7 @@
     }
 
     .zh-line {
-      font-size: 13.5px;
+      font-size: 14px;
       color: #3a3a3a;
       margin-top: 3px;
       font-weight: 600;
@@ -376,7 +386,7 @@
       .dual-grid, .grade-grid, .student-form { grid-template-columns: 1fr; }
       .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .letter-paper { padding: 16px 16px 28px; min-height: 300px; }
-      .letter-paper.has-bg-image { padding: 62px 28px 98px; min-height: 460px; }
+      .letter-paper.has-bg-image { padding: 58px 26px 92px; min-height: 450px; }
       .en-line { font-size: 17px; }
       .blank-btn { font-size: 16px; padding: 2px 8px; }
       .bilingual-list { max-height: 260px; }
@@ -614,6 +624,7 @@
     let revealedOptions = {};
     let santaVoiceStyle = "deep";
     let cachedVoices = [];
+    const imageCache = new Map();
 
     const state = {
       studentClass: "",
@@ -750,6 +761,27 @@
       });
     }
 
+    function loadCardImage(src) {
+      if (!src) return Promise.resolve(false);
+      if (imageCache.has(src)) return imageCache.get(src);
+
+      const promise = new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = async () => {
+          if (typeof img.decode === "function") {
+            try { await img.decode(); } catch (_) {}
+          }
+          resolve(true);
+        };
+        img.onerror = () => resolve(false);
+        img.src = src;
+      });
+
+      imageCache.set(src, promise);
+      return promise;
+    }
+
     function renderCardSelector() {
       const container = document.getElementById("styleGroup");
       container.innerHTML = "";
@@ -767,12 +799,12 @@
         `;
         const preview = el.querySelector(".style-preview");
         if (card.image) {
-          const img = new Image();
-          img.onload = () => {
-            preview.style.backgroundImage = `url("${card.image}")`;
-            preview.textContent = "";
-          };
-          img.src = card.image;
+          loadCardImage(card.image).then(ok => {
+            if (ok) {
+              preview.style.backgroundImage = `url("${card.image}")`;
+              preview.textContent = "";
+            }
+          });
         }
         el.addEventListener("click", () => {
           container.querySelectorAll(".select-card").forEach(c => c.classList.remove("active"));
@@ -786,28 +818,34 @@
       syncAllCardThemes();
     }
 
-    function applyCardTheme(elementId, cardId, extraClass = "") {
+    async function applyCardTheme(elementId, cardId, extraClass = "") {
       const el = document.getElementById(elementId);
-      if (!el) return;
+      if (!el) return false;
       const list = (DB.cards && DB.cards.length) ? DB.cards : FALLBACK_DATA.cards;
       const card = list.find(c => c.id === cardId) || list[0];
       el.className = `letter-paper ${extraClass} ${card.fallbackClass || "style-airmail"}`.trim();
       el.style.backgroundImage = "";
       el.classList.remove("has-bg-image");
-      if (card.image) {
-        const img = new Image();
-        img.onload = () => {
-          el.style.backgroundImage = `url("${card.image}")`;
-          el.classList.add("has-bg-image");
-        };
-        img.src = card.image;
+
+      if (!card.image) return false;
+      const ok = await loadCardImage(card.image);
+      if (ok) {
+        el.style.backgroundImage = `url("${card.image}")`;
+        el.classList.add("has-bg-image");
       }
+      return ok;
     }
 
-    function syncAllCardThemes() {
-      applyCardTheme("letterPaper", state.cardStyle);
-      applyCardTheme("finalStudentCard", state.cardStyle);
-      applyCardTheme("finalSantaCard", state.cardStyle, "santa-card");
+    async function syncAllCardThemes() {
+      await Promise.all([
+        applyCardTheme("letterPaper", state.cardStyle),
+        applyCardTheme("finalStudentCard", state.cardStyle),
+        applyCardTheme("finalSantaCard", state.cardStyle, "santa-card")
+      ]);
+    }
+
+    function nextFrame() {
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
 
     function syncZhuyinBody() {
@@ -866,7 +904,7 @@
       return (segments || []).map(seg => `<span>${seg.text}</span>`).join("");
     }
 
-    function enterLetterView() {
+    async function enterLetterView() {
       if (!validateStudentInfo(false)) return;
 
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
@@ -886,7 +924,7 @@
       syncZhuyinBody();
 
       document.getElementById("studentBadge").textContent = `${state.studentClass}-${state.studentSeat} ${state.studentName}`;
-      syncAllCardThemes();
+      await syncAllCardThemes();
 
       renderLetterLines();
       renderPicker();
@@ -1158,7 +1196,6 @@
       replyMaskEnglish = false;
       document.getElementById("replyToggleEnBtn").textContent = "🙈 遮罩英文練習";
 
-      syncAllCardThemes();
       document.getElementById("finalSchoolTag").textContent = `龍安國小 ${state.studentClass}-${state.studentSeat}`;
       renderReplyBilingual();
 
@@ -1167,13 +1204,33 @@
       document.getElementById("replyView").classList.remove("hidden");
       document.getElementById("replyC2EBox").classList.toggle("hidden", !c2eChallenge);
 
+      setStatus("⏳ 正在載入卡片底圖並準備截圖...");
+      await syncAllCardThemes();
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+      await nextFrame();
+
       await sendToGas(false);
     }
 
     async function captureDualImage() {
       const area = document.getElementById("captureArea");
-      const canvas = await html2canvas(area, { scale: 1.5, backgroundColor: "#fdf8ee", useCORS: true });
-      return canvas.toDataURL("image/png");
+      await syncAllCardThemes();
+      area.classList.add("is-capturing");
+      await nextFrame();
+
+      try {
+        const canvas = await html2canvas(area, {
+          scale: 1.5,
+          backgroundColor: "#fdf8ee",
+          useCORS: true,
+          scrollY: -window.scrollY
+        });
+        return canvas.toDataURL("image/png");
+      } finally {
+        area.classList.remove("is-capturing");
+      }
     }
 
     async function downloadCapture() {
