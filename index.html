@@ -164,10 +164,15 @@
       background: #fff;
     }
 
-    .grade-grid,
-    .style-grid {
+    .grade-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 12px;
     }
 
@@ -175,7 +180,7 @@
       background: #fff;
       border: 3px solid var(--border-tan);
       border-radius: 18px;
-      padding: 14px 10px;
+      padding: 12px 10px;
       text-align: center;
       cursor: pointer;
       user-select: none;
@@ -187,13 +192,13 @@
     }
 
     .select-card .emoji {
-      font-size: 32px;
+      font-size: 28px;
       display: block;
       margin-bottom: 4px;
     }
 
     .select-card .card-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       display: block;
     }
@@ -206,13 +211,13 @@
     }
 
     .style-preview {
-      height: 58px;
+      height: 82px;
       border-radius: 12px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 26px;
       background-size: cover;
       background-position: center;
       overflow: hidden;
@@ -235,17 +240,19 @@
 
     .letter-paper {
       border-radius: 20px;
-      padding: 22px 24px;
+      padding: 22px 24px 36px;
       position: relative;
       background-size: cover;
       background-position: center;
+      min-height: 320px;
     }
 
-    .letter-paper.has-bg-image .line-row {
-      background-color: rgba(255, 253, 248, 0.88);
-      border-radius: 10px;
-      padding-left: 10px;
-      padding-right: 10px;
+    .letter-paper.has-bg-image .line-row,
+    .letter-paper.has-bg-image .final-letter-body {
+      background-color: rgba(255, 253, 248, 0.9);
+      border-radius: 12px;
+      padding-left: 12px;
+      padding-right: 12px;
     }
 
     .letter-banner {
@@ -263,30 +270,30 @@
     }
 
     .line-row {
-      padding: 10px 0 12px;
+      padding: 12px 0 14px;
       border-bottom: 2px solid #e7b8b8;
       background-image: linear-gradient(
         to bottom,
-        transparent 42%,
-        #9bb7d4 42%,
-        #9bb7d4 44%,
         transparent 44%,
-        transparent 66%,
-        #d96b6b 66%,
+        #9bb7d4 44%,
+        #9bb7d4 46%,
+        transparent 46%,
+        transparent 68%,
         #d96b6b 68%,
-        transparent 68%
+        #d96b6b 70%,
+        transparent 70%
       );
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .en-line {
       font-size: 22px;
       font-weight: 700;
-      line-height: 1.65;
+      line-height: 1.9;
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
-      gap: 6px;
+      gap: 8px;
     }
 
     .blank-btn {
@@ -305,23 +312,30 @@
     }
 
     .zh-line {
-      font-size: 14px;
-      color: #555;
-      margin-top: 4px;
+      font-size: 15px;
+      color: #444;
+      margin-top: 6px;
+      font-weight: 600;
     }
 
     .zh-line.hidden {
       display: none;
     }
 
-    ruby rt {
-      font-size: 11px;
-      color: #b84a39;
-      ruby-align: center;
+    ruby {
+      ruby-position: over;
     }
 
-    body.hide-zhuyin ruby rt {
+    ruby rt {
+      font-size: 12px;
+      font-weight: 700;
+      color: #c63b2b;
+      ruby-align: center;
       display: none;
+    }
+
+    body.show-zhuyin ruby rt {
+      display: ruby-text;
     }
 
     .c2e-box {
@@ -335,6 +349,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      font-weight: 700;
     }
 
     .picker-panel {
@@ -347,7 +362,7 @@
 
     .picker-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -365,6 +380,15 @@
     .option-card.active {
       border-color: var(--bg-green);
       background: #eaf6ee;
+    }
+
+    .option-en.masked {
+      color: #9b3b00;
+      background: #fff2c6;
+      border-radius: 8px;
+      padding: 1px 6px;
+      display: inline-block;
+      margin-top: 4px;
     }
 
     .toolbar {
@@ -419,7 +443,7 @@
       border: 4px solid var(--bg-green);
       border-radius: 18px;
       padding: 18px;
-      line-height: 1.7;
+      line-height: 1.75;
       font-size: 17px;
     }
 
@@ -436,60 +460,24 @@
     }
 
     @media (max-width: 820px) {
-      body {
-        padding: 10px;
-      }
-
-      .app-container {
-        padding: 16px 16px 26px;
-        border-radius: 22px;
-      }
-
-      .dual-grid,
-      .grade-grid,
-      .style-grid,
-      .student-form {
-        grid-template-columns: 1fr;
-      }
-
-      .letter-paper {
-        padding: 16px;
-      }
-
-      .en-line {
-        font-size: 19px;
-        line-height: 1.7;
-      }
-
-      .blank-btn {
-        font-size: 18px;
-        padding: 2px 10px;
-      }
-
-      .picker-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .toolbar {
-        flex-direction: column;
-      }
-
-      .btn-primary,
-      .btn-secondary,
-      .btn-test-gas {
-        width: 100%;
-        min-width: 0;
-      }
+      body { padding: 10px; }
+      .app-container { padding: 16px 16px 26px; border-radius: 22px; }
+      .dual-grid, .grade-grid, .student-form { grid-template-columns: 1fr; }
+      .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .letter-paper { padding: 16px 16px 32px; }
+      .en-line { font-size: 19px; line-height: 1.9; }
+      .blank-btn { font-size: 18px; padding: 2px 10px; }
+      .picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { flex-direction: column; }
+      .btn-primary, .btn-secondary, .btn-test-gas { width: 100%; min-width: 0; }
     }
 
     @media (max-width: 820px) and (orientation: portrait) {
-      .rotate-tip {
-        display: block;
-      }
+      .rotate-tip { display: block; }
     }
   </style>
 </head>
-<body class="hide-zhuyin">
+<body class="show-zhuyin">
   <div class="app-container">
     <div class="header">
       <div class="brand-box">
@@ -503,9 +491,9 @@
       </div>
 
       <div class="top-controls">
-        <button class="pill-btn" id="zhuyinBtn" onclick="toggleZhuyin()">ㄅ 注音</button>
+        <button class="pill-btn active" id="zhuyinBtn" onclick="toggleZhuyin()">ㄅ 注音</button>
         <button class="pill-btn active" id="zhBtn" onclick="toggleZh()">中翻譯</button>
-        <button class="pill-btn" id="c2eBtn" onclick="toggleC2E()">中翻英提示</button>
+        <button class="pill-btn" id="c2eBtn" onclick="toggleC2E()">中翻英挑戰</button>
         <button class="pill-btn" onclick="goHome()">🏠 首頁</button>
       </div>
     </div>
@@ -536,7 +524,7 @@
         <div class="select-card active" data-grade="low">
           <span class="emoji">🐣</span>
           <span class="card-title">低年級</span>
-          <span class="card-sub">1 ~ 2 年級</span>
+          <span class="card-sub">1 ~ 2 年級 (預設注音)</span>
         </div>
         <div class="select-card" data-grade="mid">
           <span class="emoji">🦌</span>
@@ -560,7 +548,7 @@
     </section>
 
     <section id="letterView" class="hidden">
-      <div class="letter-paper style-airmail" id="letterPaper">
+      <div class="letter-paper style-snowman" id="letterPaper">
         <div class="letter-banner">
           <span>✉️ North Pole Mail・北極郵局</span>
           <span id="studentBadge">301-05 Amy</span>
@@ -569,7 +557,7 @@
       </div>
 
       <div class="c2e-box hidden" id="c2eBox">
-        <span id="c2ePrompt">中翻英提示：請找出對應的英文單字或句子</span>
+        <span id="c2ePrompt">中翻英挑戰：看中文挑英文，點選卡片後會揭曉並朗讀！</span>
         <button class="pill-btn" type="button" onclick="speakActiveAnswer()">🔊 聽英文答案</button>
       </div>
 
@@ -587,13 +575,14 @@
 
     <section id="replyView" class="hidden">
       <div class="dual-grid" id="captureArea">
-        <div class="letter-paper style-airmail" id="finalStudentCard">
+        <div class="letter-paper style-snowman" id="finalStudentCard">
           <div class="letter-banner"><span>📝 學生的信</span><span id="finalSchoolTag">龍安國小</span></div>
-          <div id="finalStudentText" style="white-space:pre-line;font-size:18px;line-height:1.7;"></div>
+          <div class="final-letter-body" id="finalStudentText" style="white-space:pre-line;font-size:18px;line-height:1.8;"></div>
         </div>
         <div class="reply-box">
           <div class="letter-banner" style="background:#184d36;"><span>🎅 聖誕老公公回信</span><span>North Pole</span></div>
           <div id="finalSantaText" style="white-space:pre-line;"></div>
+          <div class="zh-line" id="finalSantaZh"></div>
         </div>
       </div>
 
@@ -623,11 +612,11 @@
         low: {
           defaultZhuyin: true,
           lines: [
-            { segments: [{ text: "Dear Santa,", rt: "" }], zh: "親愛的聖誕老公公：" },
-            { segments: [{ text: "I", rt: "ㄞ" }, { text: "am", "rt": "ㄝ姆" }], blankId: "age", afterSegments: [{ text: "years old.", "rt": "ㄧ兒ㄗ 歐ㄉˋ" }], zh: "我今年幾歲。" },
-            { segments: [{ text: "I", rt: "ㄞ" }, { text: "like", "rt": "ㄌㄞˋ ㄎㄜ" }], blankId: "like", afterSegments: [{ text: ".", "rt": "" }], zh: "我喜歡……。" },
-            { segments: [{ text: "I", rt: "ㄞ" }, { text: "want", "rt": "ㄨㄢˋ ㄊㄜ" }, { text: "a", "rt": "ㄚ" }], blankId: "gift", afterSegments: [{ text: ".", "rt": "" }], zh: "我想要一個……。" },
-            { segments: [{ text: "Merry Christmas!", "rt": "" }], zh: "聖誕快樂！" }
+            { segments: [{ text: "Dear", "rt": "ㄉㄧㄦ" }, { text: "Santa,", "rt": "ㄙㄢˋ ㄊㄚˋ" }], zh: "親愛的聖誕老公公：" },
+            { segments: [{ text: "I", "rt": "ㄞ" }, { text: "am", "rt": "ㄝ姆" }], blankId: "age", afterSegments: [{ text: "years", "rt": "ㄧ兒ㄗ" }, { text: "old.", "rt": "歐ㄉˋ" }], zh: "我今年幾歲。" },
+            { segments: [{ text: "I", "rt": "ㄞ" }, { text: "like", "rt": "ㄌㄞˋ ㄎㄜ" }], blankId: "like", afterSegments: [{ text: ".", "rt": "" }], zh: "我喜歡……。" },
+            { segments: [{ text: "I", "rt": "ㄞ" }, { text: "want", "rt": "ㄨㄢˋ ㄊㄜ" }, { text: "a", "rt": "ㄚ" }], blankId: "gift", afterSegments: [{ text: ".", "rt": "" }], zh: "我想要一個……。" },
+            { segments: [{ text: "Merry", "rt": "ㄇㄝˋ ㄌㄧ" }, { text: "Christmas!", "rt": "ㄎㄌㄧˋ ㄙˋ ㄇㄚˋ ㄙ" }], zh: "聖誕快樂！" }
           ],
           options: {
             age: [
@@ -646,16 +635,78 @@
               { value: "ball", label: "⚽ ball", zh: "球", rt: "ㄅㄡˋ ㄌㄜ" }
             ]
           }
+        },
+        mid: {
+          defaultZhuyin: true,
+          lines: [
+            { segments: [{ text: "Dear Santa,", "rt": "ㄉㄧㄦ ㄙㄢˋ ㄊㄚˋ" }], zh: "親愛的聖誕老公公：" },
+            { segments: [{ text: "I am a", "rt": "ㄞ ㄝ姆 ㄚ" }], blankId: "trait", afterSegments: [{ text: "kid.", "rt": "ㄎㄧˋ ㄉㄜ" }], zh: "我是個……的孩子。" },
+            { segments: [{ text: "I want a", "rt": "ㄞ ㄨㄢˋ ㄊㄜ ㄚ" }], blankId: "gift", afterSegments: [{ text: "for Christmas.", "rt": "ㄈㄛˋ ㄦ ㄎㄌㄧˋ ㄙˋ ㄇㄚˋ ㄙ" }], zh: "我想要……當聖誕禮物。" },
+            { segments: [{ text: "Can you bring my", "rt": "ㄎㄢ ㄧㄡ ㄅㄌㄧㄥ ㄇㄞ" }], blankId: "family", afterSegments: [{ text: "a", "rt": "ㄚ" }], blankId2: "familyGift", zh: "你可以帶……給我的……嗎？" },
+            { segments: [], blankId: "question", zh: "想問聖誕老公公的問題" }
+          ],
+          options: {
+            trait: [
+              { value: "good", label: "🌟 good", zh: "乖巧的", rt: "ㄍㄨˋ ㄉㄜ" },
+              { value: "helpful", label: "🤝 helpful", zh: "樂於助人的", rt: "ㄏㄝˋ ㄌㄆㄈㄜㄌ" }
+            ],
+            gift: [
+              { value: "bike", label: "🚲 bike", zh: "腳踏車", rt: "ㄅㄞˋ ㄎㄜ" },
+              { value: "book", label: "📚 book", zh: "故事書", rt: "ㄅㄨˋ ㄎㄜ" }
+            ],
+            family: [
+              { value: "mom", label: "👩 mom", zh: "媽媽", rt: "ㄇㄚˋ ㄇ" },
+              { value: "dad", label: "👨 dad", zh: "爸爸", rt: "ㄉㄝˋ ㄉㄜ" }
+            ],
+            familyGift: [
+              { value: "camera", label: "📷 camera", zh: "相機", rt: "ㄎㄝˋ ㄇㄜㄌㄜ" },
+              { value: "mug", label: "☕ mug", zh: "馬克杯", rt: "ㄇㄚˋ ㄍㄜ" }
+            ],
+            question: [
+              { value: "How are your reindeer?", label: "🦌 How are your reindeer?", zh: "你的麋鹿好嗎？", rt: "ㄏㄠ ㄚㄦ ㄧㄡㄦ ㄌㄟˋ ㄣㄉㄧㄦ" },
+              { value: "Is it cold at the North Pole?", label: "🥶 Is it cold at the North Pole?", zh: "北極冷不冷？", rt: "ㄧˋ ㄗ ㄧˋ ㄊㄜ ㄎㄡˋ ㄌㄉㄜ" }
+            ]
+          }
+        },
+        high: {
+          defaultZhuyin: false,
+          lines: [
+            { segments: [{ text: "Dear Santa,", "rt": "ㄉㄧㄦ ㄙㄢˋ ㄊㄚˋ" }], zh: "親愛的聖誕老公公：" },
+            { segments: [{ text: "I worked hard on", "rt": "ㄞ ㄨㄜˋ ㄦㄎㄊ ㄏㄚˋ ㄦㄉ ㄢ" }], blankId: "effort", afterSegments: [{ text: "this year.", "rt": "ㄉㄧˋ ㄙ ㄧ兒" }], zh: "我今年努力……。" },
+            { segments: [{ text: "My wish is", "rt": "ㄇㄞ ㄨㄧˋ ㄕ ㄧˋ ㄗ" }], blankId: "wish", afterSegments: [{ text: ".", "rt": "" }], zh: "我的願望是……。" },
+            { segments: [], blankId: "question", zh: "進階提問" }
+          ],
+          options: {
+            effort: [
+              { value: "learning English", label: "📖 learning English", zh: "學英文", rt: "ㄌㄜˋ ㄦㄋㄧㄥ" },
+              { value: "playing sports", label: "🏀 playing sports", zh: "運動", rt: "ㄆㄌㄟˋ ㄧㄥ" }
+            ],
+            wish: [
+              { value: "a new basketball", label: "🏀 a new basketball", zh: "一顆新籃球", rt: "ㄅㄝˋ ㄙㄎㄧˋ ㄊㄅㄡˋ ㄌ" },
+              { value: "good health for my family", label: "❤️ good health for my family", zh: "家人健康", rt: "ㄏㄝˋ ㄌㄙ" }
+            ],
+            question: [
+              { value: "How do you travel around the world in one night?", label: "🛷 How do you travel...", zh: "你如何一晚環遊世界？", rt: "ㄊㄌㄝˋ ㄈㄜㄌ" },
+              { value: "What do elves do after Christmas?", label: "🧝 What do elves do...", zh: "精靈聖誕節後做什麼？", rt: "ㄝˋ ㄌㄈㄙ" }
+            ]
+          }
         }
       },
       replyRules: {
-        default: "I am so proud of your English and kindness!"
+        reindeer: { en: "My reindeer are doing great! Rudolph is ready to fly.", zh: "我的麋鹿都很好！魯道夫準備好飛了。" },
+        cold: { en: "Yes, it is very snowy and cold at the North Pole!", zh: "沒錯，北極下著大雪而且很冷！" },
+        travel: { en: "With Christmas magic and my sleigh, we fly faster than the wind!", zh: "靠著聖誕魔法與雪橇，我們飛得比風還快！" },
+        elves: { en: "The elves rest, drink hot cocoa, and plan next year's toys.", zh: "精靈們休息、喝熱可可，並規劃明年的玩具。" },
+        default: { en: "I am so proud of your English and kindness!", zh: "我為你的英文與善良感到非常驕傲！" }
       }
     };
 
     let DB = FALLBACK_DATA;
+    let usingFallbackJson = true;
     let showZh = true;
-    let showC2E = false;
+    let showZhuyin = true;
+    let c2eChallenge = false;
+    let revealedOptions = {};
     let santaVoiceStyle = "deep";
     let cachedVoices = [];
 
@@ -692,8 +743,8 @@
 
     function toggleSantaVoiceMode() {
       santaVoiceStyle = santaVoiceStyle === "deep" ? "warm" : "deep";
-      const btn = document.getElementById("santaVoiceBtn");
-      btn.textContent = santaVoiceStyle === "deep" ? "🎙️ 聖誕聲線：低沉男聲" : "🎙️ 聖誕聲線：溫和男聲";
+      document.getElementById("santaVoiceBtn").textContent =
+        santaVoiceStyle === "deep" ? "🎙️ 聖誕聲線：低沉男聲" : "🎙️ 聖誕聲線：溫和男聲";
       speakSantaReply();
     }
 
@@ -705,12 +756,24 @@
 
       try {
         const res = await fetch("./questions.json", { cache: "no-store" });
-        if (res.ok) DB = await res.json();
+        if (res.ok) {
+          const parsed = await res.json();
+          if (parsed && parsed.grades && Array.isArray(parsed.cards) && parsed.cards.length) {
+            DB = parsed;
+            usingFallbackJson = false;
+          }
+        }
       } catch (_) {
         DB = FALLBACK_DATA;
+        usingFallbackJson = true;
       }
+
       renderCardSelector();
       bindGradeCards();
+      syncZhuyinBody();
+      setStatus(usingFallbackJson
+        ? "⚠️ 目前使用內建備援題庫（若已上傳 questions.json，請檢查 JSON 格式或等 Pages 更新）。"
+        : "✅ 已成功載入 questions.json 題庫與卡片設定。");
     }
 
     function bindGradeCards() {
@@ -752,9 +815,14 @@
           container.querySelectorAll(".select-card").forEach(c => c.classList.remove("active"));
           el.classList.add("active");
           state.cardStyle = card.id;
+          applyCardTheme("letterPaper", state.cardStyle);
+          applyCardTheme("finalStudentCard", state.cardStyle);
         });
         container.appendChild(el);
       });
+
+      applyCardTheme("letterPaper", state.cardStyle);
+      applyCardTheme("finalStudentCard", state.cardStyle);
     }
 
     function applyCardTheme(elementId, cardId) {
@@ -774,9 +842,14 @@
       }
     }
 
+    function syncZhuyinBody() {
+      document.body.classList.toggle("show-zhuyin", showZhuyin);
+      document.getElementById("zhuyinBtn").classList.toggle("active", showZhuyin);
+    }
+
     function toggleZhuyin() {
-      document.body.classList.toggle("hide-zhuyin");
-      document.getElementById("zhuyinBtn").classList.toggle("active");
+      showZhuyin = !showZhuyin;
+      syncZhuyinBody();
     }
 
     function toggleZh() {
@@ -786,9 +859,15 @@
     }
 
     function toggleC2E() {
-      showC2E = !showC2E;
-      document.getElementById("c2eBtn").classList.toggle("active", showC2E);
-      document.getElementById("c2eBox").classList.toggle("hidden", !showC2E);
+      c2eChallenge = !c2eChallenge;
+      if (c2eChallenge && !showZh) {
+        showZh = true;
+        document.getElementById("zhBtn").classList.add("active");
+        document.querySelectorAll(".zh-line").forEach(el => el.classList.remove("hidden"));
+      }
+      document.getElementById("c2eBtn").classList.toggle("active", c2eChallenge);
+      document.getElementById("c2eBox").classList.toggle("hidden", !c2eChallenge);
+      renderPicker();
       updateC2EPrompt();
     }
 
@@ -816,6 +895,7 @@
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
       state.answers = {};
       state.activeBlank = null;
+      revealedOptions = {};
 
       gradeData.lines.forEach(line => {
         [line.blankId, line.blankId2].filter(Boolean).forEach(blankId => {
@@ -825,9 +905,8 @@
         });
       });
 
-      const enableZhuyin = Boolean(gradeData.defaultZhuyin);
-      document.body.classList.toggle("hide-zhuyin", !enableZhuyin);
-      document.getElementById("zhuyinBtn").classList.toggle("active", enableZhuyin);
+      showZhuyin = Boolean(gradeData.defaultZhuyin);
+      syncZhuyinBody();
 
       document.getElementById("studentBadge").textContent = `${state.studentClass}-${state.studentSeat} ${state.studentName}`;
       applyCardTheme("letterPaper", state.cardStyle);
@@ -839,7 +918,7 @@
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("replyView").classList.add("hidden");
       document.getElementById("letterView").classList.remove("hidden");
-      setStatus("可點選黃色填空更換選項，並切換「ㄅ 注音」或「中翻英提示」。");
+      setStatus("可點選黃色填空更換選項，並切換「ㄅ 注音」、「中翻譯」或「中翻英挑戰」。");
     }
 
     function renderLetterLines() {
@@ -898,12 +977,23 @@
       const opts = (gradeData.options && gradeData.options[state.activeBlank]) || [];
       title.textContent = `選擇「${state.activeBlank}」的選項（共 ${opts.length} 組）：`;
 
-      opts.forEach(opt => {
+      opts.forEach((opt, i) => {
+        const key = `${state.activeBlank}_${i}`;
+        const isRevealed = !c2eChallenge || Boolean(revealedOptions[key]) || state.answers[state.activeBlank] === opt.value;
         const card = document.createElement("div");
         card.className = "option-card" + (state.answers[state.activeBlank] === opt.value ? " active" : "");
-        const labelHtml = opt.rt ? `<ruby>${opt.label}<rt>${opt.rt}</rt></ruby>` : opt.label;
-        card.innerHTML = `<div>${labelHtml}</div><small style="color:#666;">${opt.zh || ""}</small>`;
+
+        const enContent = opt.rt ? `<ruby>${opt.value}<rt>${opt.rt}</rt></ruby>` : opt.value;
+        const enHtml = isRevealed
+          ? `<div class="option-en">${enContent}</div>`
+          : `<div class="option-en masked">點選揭曉英文</div>`;
+
+        card.innerHTML = `
+          <div style="font-size:16px;">${opt.zh || opt.label}</div>
+          ${enHtml}
+        `;
         card.onclick = () => {
+          revealedOptions[key] = true;
           state.answers[state.activeBlank] = opt.value;
           speakText(opt.value, { pitch: 1.0, rate: 0.92 });
           renderLetterLines();
@@ -919,8 +1009,8 @@
       const opts = (gradeData.options && gradeData.options[state.activeBlank]) || [];
       const current = opts.find(o => o.value === state.answers[state.activeBlank]);
       document.getElementById("c2ePrompt").textContent = current
-        ? `中翻英提示：「${current.zh || ""}」 ➔ 英文：${current.value}`
-        : "中翻英提示：請選擇填空";
+        ? `中翻英挑戰：中文「${current.zh || ""}」 ➔ 英文「${current.value}」`
+        : "中翻英挑戰：請選擇填空";
     }
 
     function speakActiveAnswer() {
@@ -942,18 +1032,24 @@
       return lines.join("\n");
     }
 
-    function buildSantaReplyText() {
+    function buildSantaReplyObj() {
       const q = state.answers.question || "";
       const rules = DB.replyRules || FALLBACK_DATA.replyRules;
       const matchedKey = Object.keys(rules).find(k => k !== "default" && q.includes(k));
-      const replyLine = matchedKey ? rules[matchedKey] : rules.default;
-      return [
-        `Dear ${state.studentName},`,
-        `Ho ho ho! Thank you for your letter from Long-An Elementary School.`,
-        replyLine,
-        `Be kind, stay healthy, and have a wonderful Christmas!`,
-        `Love, Santa 🎅`
-      ].join("\n");
+      const matched = matchedKey ? rules[matchedKey] : rules.default;
+      const replyLine = typeof matched === "string" ? matched : (matched.en || "");
+      const replyZh = typeof matched === "string" ? "" : (matched.zh || "");
+
+      return {
+        en: [
+          `Dear ${state.studentName},`,
+          `Ho ho ho! Thank you for your letter from Long-An Elementary School.`,
+          replyLine,
+          `Be kind, stay healthy, and have a wonderful Christmas!`,
+          `Love, Santa 🎅`
+        ].join("\n"),
+        zh: replyZh ? `聖誕老人中文翻譯：${replyZh}` : ""
+      };
     }
 
     function speakText(text, options = {}) {
@@ -975,7 +1071,7 @@
       const maleVoice = pickMaleEnglishVoice();
       const pitch = santaVoiceStyle === "deep" ? 0.82 : 0.94;
       const rate = santaVoiceStyle === "deep" ? 0.88 : 0.94;
-      speakText(state.santaReplyPlain || buildSantaReplyText(), {
+      speakText(state.santaReplyPlain || buildSantaReplyObj().en, {
         voice: maleVoice,
         pitch,
         rate
@@ -998,12 +1094,16 @@
 
     async function sendLetterToSanta() {
       state.studentLetterPlain = buildStudentLetterText();
-      state.santaReplyPlain = buildSantaReplyText();
+      const replyObj = buildSantaReplyObj();
+      state.santaReplyPlain = replyObj.en;
 
       applyCardTheme("finalStudentCard", state.cardStyle);
       document.getElementById("finalSchoolTag").textContent = `龍安國小 ${state.studentClass}-${state.studentSeat}`;
       document.getElementById("finalStudentText").textContent = state.studentLetterPlain;
       document.getElementById("finalSantaText").textContent = state.santaReplyPlain;
+      const zhEl = document.getElementById("finalSantaZh");
+      zhEl.textContent = replyObj.zh;
+      zhEl.classList.toggle("hidden", !showZh || !replyObj.zh);
 
       document.getElementById("letterView").classList.add("hidden");
       document.getElementById("replyView").classList.remove("hidden");
@@ -1056,11 +1156,12 @@
         imageBase64
       };
 
+      const bodyStr = JSON.stringify(payload);
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: bodyStr
         });
         const result = await res.json();
         if (result.status === "success") {
@@ -1069,7 +1170,17 @@
           setStatus("❌ 後台回傳錯誤：" + result.message);
         }
       } catch (err) {
-        setStatus("❌ 回傳失敗，請確認 GAS 部署權限為「所有人」：" + err.message);
+        try {
+          await fetch(GAS_WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: bodyStr
+          });
+          setStatus("⚠️ 瀏覽器擋住回應讀取，已改用備援送出；請到雲端硬碟與試算表確認是否收到。");
+        } catch (fallbackErr) {
+          setStatus("❌ 回傳失敗，請確認 GAS 部署權限為「所有人」：" + fallbackErr.message);
+        }
       }
     }
 
