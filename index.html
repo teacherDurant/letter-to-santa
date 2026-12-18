@@ -111,6 +111,8 @@
     .section-title { font-size: 18px; font-weight: 700; margin: 18px 0 10px; color: var(--bg-green); }
     .student-form { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; }
     .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #555; }
+    .req-mark { color: var(--red); font-weight: 700; margin-left: 2px; }
+
     .input-group input {
       width: 100%;
       padding: 12px 14px;
@@ -118,6 +120,13 @@
       border: 2px solid var(--border-tan);
       border-radius: 14px;
       background: #fff;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .input-group input.invalid {
+      border-color: var(--red);
+      background: #fff5f4;
+      box-shadow: 0 0 0 3px rgba(217, 67, 54, 0.16);
     }
 
     .grade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -230,17 +239,8 @@
 
     .blank-btn.selected { outline: 3px solid var(--red); }
 
-    .bilingual-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .bilingual-item {
-      border-bottom: 1px dashed #d8cbb4;
-      padding-bottom: 8px;
-    }
-
+    .bilingual-list { display: flex; flex-direction: column; gap: 10px; }
+    .bilingual-item { border-bottom: 1px dashed #d8cbb4; padding-bottom: 8px; }
     .bilingual-item:last-child { border-bottom: none; padding-bottom: 0; }
     .bilingual-en { font-size: 17px; font-weight: 700; color: #222; line-height: 1.5; }
     .bilingual-en.masked {
@@ -392,19 +392,19 @@
     </div>
 
     <section id="homeView">
-      <div class="section-title">✏️ 1. 寫下你的資料</div>
+      <div class="section-title">✏️ 1. 寫下你的資料（三欄皆為必填）</div>
       <div class="student-form">
         <div class="input-group">
-          <label for="classInput">班級</label>
-          <input id="classInput" type="text" placeholder="例: 301" inputmode="numeric">
+          <label for="classInput">班級<span class="req-mark">*</span></label>
+          <input id="classInput" type="text" placeholder="例: 301" inputmode="numeric" required>
         </div>
         <div class="input-group">
-          <label for="seatInput">座號</label>
-          <input id="seatInput" type="text" placeholder="例: 05" inputmode="numeric">
+          <label for="seatInput">座號<span class="req-mark">*</span></label>
+          <input id="seatInput" type="text" placeholder="例: 05" inputmode="numeric" required>
         </div>
         <div class="input-group">
-          <label for="nameInput">名字</label>
-          <input id="nameInput" type="text" placeholder="例: Amy / 小明">
+          <label for="nameInput">名字<span class="req-mark">*</span></label>
+          <input id="nameInput" type="text" placeholder="例: Amy / 小明" required>
         </div>
       </div>
 
@@ -659,7 +659,60 @@
 
       renderCardSelector();
       bindGradeCards();
+      bindRequiredInputs();
       syncZhuyinBody();
+    }
+
+    function bindRequiredInputs() {
+      const fields = [
+        document.getElementById("classInput"),
+        document.getElementById("seatInput"),
+        document.getElementById("nameInput")
+      ];
+      fields.forEach(input => {
+        input.addEventListener("input", () => {
+          if (input.value.trim()) input.classList.remove("invalid");
+        });
+      });
+    }
+
+    function validateStudentInfo(allowTestFallback = false) {
+      const classInput = document.getElementById("classInput");
+      const seatInput = document.getElementById("seatInput");
+      const nameInput = document.getElementById("nameInput");
+
+      const classVal = classInput.value.trim();
+      const seatVal = seatInput.value.trim();
+      const nameVal = nameInput.value.trim();
+
+      const missing = [];
+      [
+        { el: classInput, val: classVal, label: "班級" },
+        { el: seatInput, val: seatVal, label: "座號" },
+        { el: nameInput, val: nameVal, label: "名字" }
+      ].forEach(item => {
+        if (!item.val) {
+          item.el.classList.add("invalid");
+          missing.push(item.label);
+        } else {
+          item.el.classList.remove("invalid");
+        }
+      });
+
+      if (missing.length > 0 && !allowTestFallback) {
+        const firstInvalid = [classInput, seatInput, nameInput].find(el => el.classList.contains("invalid"));
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+          firstInvalid.focus();
+        }
+        setStatus(`⚠️ 請先填寫完整資料才能寫信：缺少「${missing.join("、")}」。`);
+        return false;
+      }
+
+      state.studentClass = classVal || "TEST";
+      state.studentSeat = seatVal || "00";
+      state.studentName = nameVal || "TestUser";
+      return true;
     }
 
     function bindGradeCards() {
@@ -785,18 +838,13 @@
       setStatus("");
     }
 
-    function readStudentInfo() {
-      state.studentClass = document.getElementById("classInput").value.trim() || "未填班級";
-      state.studentSeat = document.getElementById("seatInput").value.trim() || "00";
-      state.studentName = document.getElementById("nameInput").value.trim() || "Friend";
-    }
-
     function renderPlainSegments(segments) {
       return (segments || []).map(seg => `<span>${seg.text}</span>`).join("");
     }
 
     function enterLetterView() {
-      readStudentInfo();
+      if (!validateStudentInfo(false)) return;
+
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
       state.answers = {};
       state.activeBlank = null;
@@ -1074,6 +1122,11 @@
     }
 
     async function sendLetterToSanta() {
+      if (!validateStudentInfo(false)) {
+        goHome();
+        return;
+      }
+
       state.studentPairs = buildStudentPairs();
       state.santaPairs = buildSantaDynamicPairs();
       state.studentLetterPlain = state.studentPairs.map(p => p.en).join("\n");
@@ -1108,7 +1161,7 @@
     }
 
     async function sendToGas(isTest) {
-      readStudentInfo();
+      if (!validateStudentInfo(isTest)) return;
       setStatus(isTest ? "⏳ 正在測試後台連線..." : "⏳ 正在將雙信畫面回傳到龍安國小雲端硬碟...");
 
       let imageBase64 = "";
