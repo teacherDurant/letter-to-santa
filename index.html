@@ -58,11 +58,7 @@
       margin-bottom: 16px;
     }
 
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand-box { display: flex; align-items: center; gap: 14px; }
 
     .school-logo {
       width: 58px;
@@ -81,15 +77,9 @@
       flex-shrink: 0;
     }
 
-    .school-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
+    .school-logo img { width: 100%; height: 100%; object-fit: contain; }
     .title-group h1 { margin: 0; font-size: 24px; }
     .title-group p { margin: 3px 0 0; font-size: 14px; color: #666; font-weight: 600; }
-
     .top-controls { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .pill-btn {
@@ -119,7 +109,6 @@
     }
 
     .section-title { font-size: 18px; font-weight: 700; margin: 18px 0 10px; color: var(--bg-green); }
-
     .student-form { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; }
     .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #555; }
     .input-group input {
@@ -168,21 +157,23 @@
 
     .letter-paper {
       border-radius: 20px;
-      padding: 22px 24px 36px;
+      padding: 20px 20px 38px;
       position: relative;
       background-size: cover;
       background-position: center;
-      min-height: 300px;
+      min-height: 320px;
       border: 4px solid var(--red);
       background-color: #fff;
     }
 
+    .letter-paper.santa-card { border-color: var(--bg-green); }
+
     .letter-paper.has-bg-image .line-row,
-    .letter-paper.has-bg-image .final-letter-body {
+    .letter-paper.has-bg-image .bilingual-list {
       background-color: rgba(255, 253, 248, 0.92);
-      border-radius: 12px;
-      padding-left: 12px;
-      padding-right: 12px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
     }
 
     .letter-banner {
@@ -196,7 +187,7 @@
       padding: 10px 16px;
       border-radius: 12px;
       font-weight: 700;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .line-row {
@@ -217,9 +208,9 @@
     }
 
     .en-line {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
-      line-height: 1.65;
+      line-height: 1.6;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -231,7 +222,7 @@
       border: 2px solid #d79b00;
       border-radius: 10px;
       padding: 2px 12px;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       color: #9b3b00;
       cursor: pointer;
@@ -239,13 +230,33 @@
 
     .blank-btn.selected { outline: 3px solid var(--red); }
 
-    /* 中文注音：只套用在中文上 */
+    .bilingual-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bilingual-item {
+      border-bottom: 1px dashed #d8cbb4;
+      padding-bottom: 8px;
+    }
+
+    .bilingual-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .bilingual-en { font-size: 17px; font-weight: 700; color: #222; line-height: 1.5; }
+    .bilingual-en.masked {
+      color: #9b3b00;
+      background: #fff2c6;
+      border-radius: 8px;
+      padding: 3px 8px;
+      display: inline-block;
+    }
+
     .zh-line {
-      font-size: 16px;
+      font-size: 15px;
       color: #3a3a3a;
-      margin-top: 8px;
+      margin-top: 4px;
       font-weight: 600;
-      line-height: 2.1;
+      line-height: 2.05;
     }
 
     .zh-line.hidden { display: none; }
@@ -334,15 +345,6 @@
       border-radius: 20px;
     }
 
-    .reply-box {
-      background: #fff;
-      border: 4px solid var(--bg-green);
-      border-radius: 18px;
-      padding: 18px;
-      line-height: 1.75;
-      font-size: 17px;
-    }
-
     .status-msg { margin-top: 14px; font-size: 15px; font-weight: 700; text-align: center; min-height: 24px; }
     .hidden { display: none !important; }
 
@@ -351,7 +353,7 @@
       .app-container { padding: 16px 16px 26px; border-radius: 22px; }
       .dual-grid, .grade-grid, .student-form { grid-template-columns: 1fr; }
       .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .letter-paper { padding: 16px 16px 32px; }
+      .letter-paper { padding: 16px 16px 34px; }
       .en-line { font-size: 19px; }
       .blank-btn { font-size: 18px; padding: 2px 10px; }
       .picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -462,19 +464,18 @@
 
     <section id="replyView" class="hidden">
       <div class="c2e-box hidden" id="replyC2EBox">
-        <span id="replyC2EPrompt">回信中翻英模式：先看中文試著唸出英文，再點「聽聖誕老人回信」。</span>
-        <button class="pill-btn" type="button" id="replyToggleEnBtn" onclick="toggleReplyEnglishMask()">👁️ 切換顯示英文</button>
+        <span id="replyC2EPrompt">全篇中翻英模式：先看中文試著唸出英文，再點「聽聖誕老人回信」。</span>
+        <button class="pill-btn" type="button" id="replyToggleEnBtn" onclick="toggleReplyEnglishMask()">🙈 遮罩英文練習</button>
       </div>
 
       <div class="dual-grid" id="captureArea">
         <div class="letter-paper style-snowman" id="finalStudentCard">
           <div class="letter-banner"><span>📝 學生的信</span><span id="finalSchoolTag">龍安國小</span></div>
-          <div class="final-letter-body" id="finalStudentText" style="white-space:pre-line;font-size:18px;line-height:1.8;"></div>
+          <div class="bilingual-list" id="finalStudentBilingual"></div>
         </div>
-        <div class="reply-box">
+        <div class="letter-paper santa-card style-snowman" id="finalSantaCard">
           <div class="letter-banner" style="background:#184d36;"><span>🎅 聖誕老公公回信</span><span>North Pole</span></div>
-          <div id="finalSantaText" style="white-space:pre-line;"></div>
-          <div class="zh-line" id="finalSantaZh"></div>
+          <div class="bilingual-list" id="finalSantaBilingual"></div>
         </div>
       </div>
 
@@ -492,7 +493,6 @@
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby7juHKx-j1WFRdu8tZVB2H7vOwTMeqU7RJkfFCM6DzXBOv3n50PrdweeGOKfgE1Ii4/exec";
 
-    // 常見字中文注音對照表（針對中文翻譯加注音，不放在英文上）
     const ZH_RUBY_MAP = {
       "親": "ㄑㄧㄣ", "愛": "ㄞˋ", "的": "˙ㄉㄜ", "聖": "ㄕㄥˋ", "誕": "ㄉㄢˋ", "老": "ㄌㄠˇ", "公": "ㄍㄨㄥ",
       "我": "ㄨㄛˇ", "今": "ㄐㄧㄣ", "年": "ㄋㄧㄢˊ", "幾": "ㄐㄧˇ", "歲": "ㄙㄨㄟˋ", "喜": "ㄒㄧˇ", "歡": "ㄏㄨㄢ",
@@ -507,37 +507,38 @@
       "巧": "ㄑㄧㄠˇ", "助": "ㄓㄨˋ", "善": "ㄕㄢˋ", "良": "ㄌㄧㄤˊ", "有": "ㄧㄡˇ", "貌": "ㄇㄠˋ", "探": "ㄊㄢˋ",
       "險": "ㄒㄧㄢˇ", "勇": "ㄩㄥˇ", "敢": "ㄍㄢˇ", "腳": "ㄐㄧㄠˇ", "踏": "ㄊㄚˋ", "故": "ㄍㄨˋ", "事": "ㄕˋ",
       "書": "ㄕㄨ", "拼": "ㄆㄧㄣ", "圖": "ㄊㄨˊ", "桌": "ㄓㄨㄛ", "遊": "ㄧㄡˊ", "手": "ㄕㄡˇ", "錶": "ㄅㄧㄠˇ",
-      "望": "ㄨㄤˋ", "遠": "ㄩㄢˇ", "鏡": "ㄐㄧㄥˋ", "直": "ㄓˊ", "排": "ㄆㄞˊ", "輪": "ㄌㄨㄣˊ", "媽": "ㄇㄚ",
-      "爸": "ㄅㄚˋ", "哥": "ㄍㄜ", "弟": "ㄉㄧˋ", "姊": "ㄐㄧㄝˇ", "妹": "ㄇㄟˋ", "奶": "ㄋㄞˇ", "阿": "ㄚ",
-      "嬤": "ㄇㄛˊ", "爺": "ㄧㄝˊ", "相": "ㄒㄧㄤˋ", "馬": "ㄇㄚˇ", "克": "ㄎㄜˋ", "杯": "ㄅㄟ", "圍": "ㄨㄟˊ",
-      "巾": "ㄐㄧㄣ", "花": "ㄏㄨㄚ", "束": "ㄕㄨˋ", "傘": "ㄙㄢˇ", "護": "ㄏㄨˋ", "霜": "ㄕㄨㄤ", "麋": "ㄇㄧˊ",
-      "鹿": "ㄌㄨˋ", "好": "ㄏㄠˇ", "北": "ㄅㄟˇ", "極": "ㄐㄧˊ", "冷": "ㄌㄥˇ", "不": "ㄅㄨˊ", "平": "ㄆㄧㄥˊ",
-      "安": "ㄢ", "夜": "ㄧㄝˋ", "吃": "ㄔ", "什": "ㄕㄣˊ", "麼": "˙ㄇㄜ", "橇": "ㄑㄧㄠ", "停": "ㄊㄧㄥˊ",
-      "在": "ㄗㄞˋ", "哪": "ㄋㄚˇ", "裡": "ㄌㄧˇ", "學": "ㄒㄩㄝˊ", "英": "ㄧㄥ", "文": "ㄨㄣˊ", "運": "ㄩㄣˋ",
-      "動": "ㄉㄨㄥˋ", "幫": "ㄅㄤ", "同": "ㄊㄨㄥˊ", "練": "ㄌㄧㄢˋ", "習": "ㄒㄧˊ", "音": "ㄧㄣ", "樂": "ㄩㄝˋ",
-      "讀": "ㄉㄨˊ", "科": "ㄎㄜ", "普": "ㄆㄨˇ", "存": "ㄘㄨㄣˊ", "錢": "ㄑㄧㄢˊ", "顆": "ㄎㄜ", "新": "ㄒㄧㄣ",
-      "籃": "ㄌㄢˊ", "漫": "ㄇㄢˋ", "畫": "ㄏㄨㄚˋ", "家": "ㄐㄧㄚ", "健": "ㄐㄧㄢˋ", "康": "ㄎㄤ", "世": "ㄕˋ",
-      "界": "ㄐㄧㄝˋ", "和": "ㄏㄜˊ", "乾": "ㄍㄢ", "淨": "ㄐㄧㄥˋ", "海": "ㄏㄞˇ", "洋": "ㄧㄤˊ", "更": "ㄍㄥˋ",
-      "多": "ㄉㄨㄛ", "旅": "ㄌㄩˇ", "行": "ㄒㄧㄥˊ", "時": "ㄕˊ", "間": "ㄐㄧㄢ", "如": "ㄖㄨˊ", "何": "ㄏㄜˊ",
-      "晚": "ㄨㄢˇ", "環": "ㄏㄨㄢˊ", "精": "ㄐㄧㄥ", "靈": "ㄌㄧㄥˊ", "後": "ㄏㄡˋ", "做": "ㄗㄨㄛˋ", "國": "ㄍㄨㄛˊ",
-      "最": "ㄗㄨㄟˋ", "大": "ㄉㄚˋ", "怎": "ㄗㄣˇ", "麼": "˙ㄇㄜ", "知": "ㄓ", "道": "ㄉㄠˋ", "誰": "ㄕㄟˊ",
-      "很": "ㄏㄣˇ", "驕": "ㄐㄧㄠ", "傲": "ㄠˋ", "都": "ㄉㄡ", "準": "ㄓㄨㄣˇ", "備": "ㄅㄟˋ", "飛": "ㄈㄟ",
-      "了": "˙ㄌㄜ", "沒": "ㄇㄟˊ", "錯": "ㄘㄨㄛˋ", "下": "ㄒㄧㄚˋ", "著": "˙ㄓㄜ", "靠": "ㄎㄠˋ", "魔": "ㄇㄛˊ",
-      "法": "ㄈㄚˇ", "與": "ㄩˇ", "得": "ㄉㄜˊ", "比": "ㄅㄧˇ", "風": "ㄈㄥ", "還": "ㄏㄞˊ", "快": "ㄎㄨㄞˋ",
-      "們": "˙ㄇㄣ", "休": "ㄒㄧㄡ", "息": "ㄒㄧˊ", "喝": "ㄏㄜ", "熱": "ㄖㄜˋ", "規": "ㄍㄨㄟ", "劃": "ㄏㄨㄚˋ",
-      "明": "ㄇㄧㄥˊ", "為": "ㄨㄟˋ", "感": "ㄍㄢˇ", "到": "ㄉㄠˋ", "非": "ㄈㄟ", "常": "ㄔㄤˊ"
+      "遠": "ㄩㄢˇ", "鏡": "ㄐㄧㄥˋ", "直": "ㄓˊ", "排": "ㄆㄞˊ", "輪": "ㄌㄨㄣˊ", "媽": "ㄇㄚ", "爸": "ㄅㄚˋ",
+      "哥": "ㄍㄜ", "弟": "ㄉㄧˋ", "姊": "ㄐㄧㄝˇ", "妹": "ㄇㄟˋ", "奶": "ㄋㄞˇ", "阿": "ㄚ", "嬤": "ㄇㄛˊ",
+      "爺": "ㄧㄝˊ", "相": "ㄒㄧㄤˋ", "馬": "ㄇㄚˇ", "克": "ㄎㄜˋ", "杯": "ㄅㄟ", "圍": "ㄨㄟˊ", "巾": "ㄐㄧㄣ",
+      "花": "ㄏㄨㄚ", "束": "ㄕㄨˋ", "傘": "ㄙㄢˇ", "護": "ㄏㄨˋ", "霜": "ㄕㄨㄤ", "麋": "ㄇㄧˊ", "鹿": "ㄌㄨˋ",
+      "好": "ㄏㄠˇ", "北": "ㄅㄟˇ", "極": "ㄐㄧˊ", "冷": "ㄌㄥˇ", "不": "ㄅㄨˊ", "平": "ㄆㄧㄥˊ", "安": "ㄢ",
+      "夜": "ㄧㄝˋ", "吃": "ㄔ", "什": "ㄕㄣˊ", "麼": "˙ㄇㄜ", "橇": "ㄑㄧㄠ", "停": "ㄊㄧㄥˊ", "在": "ㄗㄞˋ",
+      "哪": "ㄋㄚˇ", "裡": "ㄌㄧˇ", "學": "ㄒㄩㄝˊ", "英": "ㄧㄥ", "文": "ㄨㄣˊ", "運": "ㄩㄣˋ", "動": "ㄉㄨㄥˋ",
+      "幫": "ㄅㄤ", "同": "ㄊㄨㄥˊ", "練": "ㄌㄧㄢˋ", "習": "ㄒㄧˊ", "樂": "ㄩㄝˋ", "讀": "ㄉㄨˊ", "科": "ㄎㄜ",
+      "普": "ㄆㄨˇ", "存": "ㄘㄨㄣˊ", "錢": "ㄑㄧㄢˊ", "顆": "ㄎㄜ", "新": "ㄒㄧㄣ", "籃": "ㄌㄢˊ", "漫": "ㄇㄢˋ",
+      "畫": "ㄏㄨㄚˋ", "家": "ㄐㄧㄚ", "健": "ㄐㄧㄢˋ", "康": "ㄎㄤ", "世": "ㄕˋ", "界": "ㄐㄧㄝˋ", "和": "ㄏㄜˊ",
+      "淨": "ㄐㄧㄥˋ", "海": "ㄏㄞˇ", "洋": "ㄧㄤˊ", "更": "ㄍㄥˋ", "多": "ㄉㄨㄛ", "旅": "ㄌㄩˇ", "行": "ㄒㄧㄥˊ",
+      "時": "ㄕˊ", "間": "ㄐㄧㄢ", "如": "ㄖㄨˊ", "何": "ㄏㄜˊ", "晚": "ㄨㄢˇ", "環": "ㄏㄨㄢˊ", "精": "ㄐㄧㄥ",
+      "靈": "ㄌㄧㄥˊ", "後": "ㄏㄡˋ", "做": "ㄗㄨㄛˋ", "國": "ㄍㄨㄛˊ", "最": "ㄗㄨㄟˋ", "大": "ㄉㄚˋ", "怎": "ㄗㄣˇ",
+      "知": "ㄓ", "道": "ㄉㄠˋ", "誰": "ㄕㄟˊ", "很": "ㄏㄣˇ", "驕": "ㄐㄧㄠ", "傲": "ㄠˋ", "都": "ㄉㄡ",
+      "準": "ㄓㄨㄣˇ", "備": "ㄅㄟˋ", "飛": "ㄈㄟ", "了": "˙ㄌㄜ", "沒": "ㄇㄟˊ", "錯": "ㄘㄨㄛˋ", "下": "ㄒㄧㄚˋ",
+      "著": "˙ㄓㄜ", "靠": "ㄎㄠˋ", "魔": "ㄇㄛˊ", "法": "ㄈㄚˇ", "與": "ㄩˇ", "得": "ㄉㄜˊ", "比": "ㄅㄧˇ",
+      "風": "ㄈㄥ", "還": "ㄏㄞˊ", "快": "ㄎㄨㄞˋ", "們": "˙ㄇㄣ", "休": "ㄒㄧㄡ", "息": "ㄒㄧˊ", "喝": "ㄏㄜ",
+      "熱": "ㄖㄜˋ", "規": "ㄍㄨㄟ", "劃": "ㄏㄨㄚˋ", "明": "ㄇㄧㄥˊ", "為": "ㄨㄟˋ", "感": "ㄍㄢˇ", "到": "ㄉㄠˋ",
+      "非": "ㄈㄟ", "常": "ㄔㄤˊ", "謝": "ㄒㄧㄝˋ", "龍": "ㄌㄨㄥˊ", "校": "ㄒㄧㄠˋ", "祝": "ㄓㄨˋ", "福": "ㄈㄨˊ",
+      "朋": "ㄆㄥˊ", "友": "ㄧㄡˇ", "長": "ㄓㄤˇ", "收": "ㄕㄡ", "封": "ㄈㄥ", "信": "ㄒㄧㄣˋ", "棒": "ㄅㄤˋ"
     };
 
-    const REPLY_ZH_FALLBACK = {
-      reindeer: "我的麋鹿都很好！魯道夫準備好飛了。",
-      cold: "沒錯，北極下著大雪而且很冷！",
-      "Christmas Eve": "我最喜歡平安夜的溫牛奶與巧克力餅乾了！",
-      sleigh: "我把雪橇停在北極工坊鋪滿雪的屋頂上。",
-      travel: "靠著聖誕魔法與雪橇，我們飛得比風還快！",
-      elves: "精靈們休息、喝熱可可，並規劃明年的玩具。",
-      snow: "加拿大與北歐通常會有很厚的降雪！",
-      kind: "我讀了每一封信，也看見你在龍安關懷別人的心！",
-      default: "我為你的英文與善良感到非常驕傲！"
+    const VALUE_ZH_MAP = {
+      six: "六歲", seven: "七歲", eight: "八歲", nine: "九歲",
+      snow: "雪", dogs: "小狗", cats: "小貓", apples: "蘋果", cookies: "餅乾", fish: "小魚", stars: "星星", music: "音樂",
+      "teddy bear": "泰迪熊", robot: "機器人", ball: "球", train: "火車", "coloring book": "著色本", "toy rocket": "玩具火箭", puzzle: "拼圖", doll: "玩偶",
+      good: "乖巧", helpful: "樂於助人", kind: "善良", polite: "有禮貌", curious: "愛探險", brave: "勇敢",
+      bike: "腳踏車", book: "故事書", "board game": "桌遊", watch: "手錶", telescope: "望遠鏡", "roller skates": "直排輪",
+      mom: "媽媽", dad: "爸爸", brother: "哥哥/弟弟", sister: "姊姊/妹妹", grandma: "奶奶/阿嬤", grandpa: "爺爺/阿公",
+      camera: "相機", mug: "馬克杯", scarf: "圍巾", flowers: "花束", umbrella: "雨傘", "hand cream": "護手霜",
+      "learning English": "學英文", "playing sports": "運動", "helping my classmates": "幫助同學", "practicing music": "練習音樂", "reading science books": "讀科普書", "saving money": "存錢",
+      "a new basketball": "一顆新籃球", "a comic book": "一本漫畫書", "good health for my family": "家人健康", "peace around the world": "世界和平", "a clean ocean": "乾淨的海洋", "more time to travel": "更多旅行時間"
     };
 
     const FALLBACK_DATA = {
@@ -556,13 +557,14 @@
             { segments: [{ text: "I am" }], blankId: "age", afterSegments: [{ text: "years old." }], zh: "我今年幾歲。" },
             { segments: [{ text: "I like" }], blankId: "like", afterSegments: [{ text: "." }], zh: "我喜歡……。" },
             { segments: [{ text: "I want a" }], blankId: "gift", afterSegments: [{ text: "." }], zh: "我想要一個……。" },
-            { segments: [{ text: "Merry Christmas!" }] , zh: "聖誕快樂！" }
+            { segments: [{ text: "Merry Christmas!" }], zh: "聖誕快樂！" }
           ],
           options: {
             age: [
               { value: "six", label: "🎈 six", zh: "六歲" },
               { value: "seven", label: "🧸 seven", zh: "七歲" },
-              { value: "eight", label: "⭐ eight", zh: "八歲" }
+              { value: "eight", label: "⭐ eight", zh: "八歲" },
+              { value: "nine", label: "❄️ nine", zh: "九歲" }
             ],
             like: [
               { value: "snow", label: "❄️ snow", zh: "雪" },
@@ -577,7 +579,7 @@
           }
         }
       },
-      replyRules: REPLY_ZH_FALLBACK
+      replyRules: {}
     };
 
     let DB = FALLBACK_DATA;
@@ -597,9 +599,10 @@
       cardStyle: "ocean-adventure",
       activeBlank: null,
       answers: {},
+      studentPairs: [],
+      santaPairs: [],
       studentLetterPlain: "",
-      santaReplyPlain: "",
-      santaReplyZh: ""
+      santaReplyPlain: ""
     };
 
     function toZhRubyHtml(text) {
@@ -698,21 +701,20 @@
           container.querySelectorAll(".select-card").forEach(c => c.classList.remove("active"));
           el.classList.add("active");
           state.cardStyle = card.id;
-          applyCardTheme("letterPaper", state.cardStyle);
-          applyCardTheme("finalStudentCard", state.cardStyle);
+          syncAllCardThemes();
         });
         container.appendChild(el);
       });
 
-      applyCardTheme("letterPaper", state.cardStyle);
-      applyCardTheme("finalStudentCard", state.cardStyle);
+      syncAllCardThemes();
     }
 
-    function applyCardTheme(elementId, cardId) {
+    function applyCardTheme(elementId, cardId, extraClass = "") {
       const el = document.getElementById(elementId);
+      if (!el) return;
       const list = (DB.cards && DB.cards.length) ? DB.cards : FALLBACK_DATA.cards;
       const card = list.find(c => c.id === cardId) || list[0];
-      el.className = `letter-paper ${card.fallbackClass || "style-airmail"}`;
+      el.className = `letter-paper ${extraClass} ${card.fallbackClass || "style-airmail"}`.trim();
       el.style.backgroundImage = "";
       el.classList.remove("has-bg-image");
       if (card.image) {
@@ -723,6 +725,12 @@
         };
         img.src = card.image;
       }
+    }
+
+    function syncAllCardThemes() {
+      applyCardTheme("letterPaper", state.cardStyle);
+      applyCardTheme("finalStudentCard", state.cardStyle);
+      applyCardTheme("finalSantaCard", state.cardStyle, "santa-card");
     }
 
     function syncZhuyinBody() {
@@ -755,18 +763,18 @@
 
       if (!c2eChallenge) {
         replyMaskEnglish = false;
-        document.getElementById("replyToggleEnBtn").textContent = "👁️ 切換顯示英文";
+        document.getElementById("replyToggleEnBtn").textContent = "🙈 遮罩英文練習";
       }
 
       renderPicker();
       updateC2EPrompt();
-      renderReplyTexts();
+      renderReplyBilingual();
     }
 
     function toggleReplyEnglishMask() {
       replyMaskEnglish = !replyMaskEnglish;
       document.getElementById("replyToggleEnBtn").textContent = replyMaskEnglish ? "👁️ 顯示英文原文" : "🙈 遮罩英文練習";
-      renderReplyTexts();
+      renderReplyBilingual();
     }
 
     function goHome() {
@@ -806,7 +814,7 @@
       syncZhuyinBody();
 
       document.getElementById("studentBadge").textContent = `${state.studentClass}-${state.studentSeat} ${state.studentName}`;
-      applyCardTheme("letterPaper", state.cardStyle);
+      syncAllCardThemes();
 
       renderLetterLines();
       renderPicker();
@@ -883,10 +891,7 @@
           ? `<div class="option-en">${opt.value}</div>`
           : `<div class="option-en masked">點選揭曉英文</div>`;
 
-        card.innerHTML = `
-          <div style="font-size:16px;line-height:2.0;">${zhHtml}</div>
-          ${enHtml}
-        `;
+        card.innerHTML = `<div style="font-size:16px;line-height:2.0;">${zhHtml}</div>${enHtml}`;
         card.onclick = () => {
           revealedOptions[key] = true;
           state.answers[state.activeBlank] = opt.value;
@@ -913,64 +918,126 @@
       if (val) speakText(val, { pitch: 1.0, rate: 0.92 });
     }
 
-    function buildStudentLetterText() {
+    function getOptionZh(blankId, value) {
+      if (!value) return "……";
+      if (VALUE_ZH_MAP[value]) return VALUE_ZH_MAP[value];
+      const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades.low;
+      const opts = (gradeData.options && gradeData.options[blankId]) || [];
+      const found = opts.find(o => o.value === value);
+      return (found && found.zh) || value;
+    }
+
+    function buildStudentPairs() {
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
-      const lines = gradeData.lines.map(line => {
+      const pairs = gradeData.lines.map(line => {
         const parts = [];
         (line.segments || []).forEach(s => parts.push(s.text));
         if (line.blankId) parts.push(state.answers[line.blankId] || "___");
         (line.afterSegments || []).forEach(s => parts.push(s.text));
         if (line.blankId2) parts.push(state.answers[line.blankId2] || "___");
-        return parts.join(" ").replace(/\s+([.,!?])/g, "$1");
+        const en = parts.join(" ").replace(/\s+([.,!?])/g, "$1");
+
+        let zh = line.zh || "";
+        if (line.blankId) zh = zh.replace("……", getOptionZh(line.blankId, state.answers[line.blankId]));
+        if (line.blankId2) zh = zh.replace("……", getOptionZh(line.blankId2, state.answers[line.blankId2]));
+        if (line.blankId === "question") zh = `我想問：${getOptionZh("question", state.answers.question)}`;
+        return { en, zh };
       });
-      lines.push(`Love, ${state.studentName}`);
-      return lines.join("\n");
+      pairs.push({ en: `Love, ${state.studentName}`, zh: `敬上，${state.studentName}` });
+      return pairs;
     }
 
-    function buildSantaReplyObj() {
-      const q = state.answers.question || "";
-      const rules = DB.replyRules || FALLBACK_DATA.replyRules;
-      const matchedKey = Object.keys(rules).find(k => k !== "default" && q.includes(k));
-      const matched = matchedKey ? rules[matchedKey] : rules.default;
+    function buildSantaDynamicPairs() {
+      const a = state.answers;
+      const pairs = [
+        { en: `Dear ${state.studentName},`, zh: `親愛的 ${state.studentName}：` },
+        {
+          en: `Ho ho ho! Thank you for your letter from Long-An Elementary School.`,
+          zh: `呵呵呵！謝謝你從龍安國小寄來的信。`
+        }
+      ];
 
-      let replyEn = "";
-      let replyZh = "";
-      if (typeof matched === "string") {
-        const looksChinese = /[\u4e00-\u9fff]/.test(matched);
-        replyEn = looksChinese ? FALLBACK_DATA.replyRules.default : matched;
-        replyZh = looksChinese ? matched : (REPLY_ZH_FALLBACK[matchedKey] || REPLY_ZH_FALLBACK.default);
+      if (state.gradeGroup === "low") {
+        pairs.push({
+          en: `You are ${a.age || "seven"} years old, love ${a.like || "snow"}, and want a ${a.gift || "teddy bear"}.`,
+          zh: `你今年${getOptionZh("age", a.age)}，喜歡${getOptionZh("like", a.like)}，還想要${getOptionZh("gift", a.gift)}。`
+        });
+        pairs.push({
+          en: `The elves are crafting a special ${a.gift || "gift"} for you!`,
+          zh: `精靈們正在為你準備特別的${getOptionZh("gift", a.gift)}！`
+        });
+      } else if (state.gradeGroup === "mid") {
+        pairs.push({
+          en: `Being a ${a.trait || "good"} kid is the best gift of all!`,
+          zh: `當一個${getOptionZh("trait", a.trait)}的孩子就是最棒的禮物！`
+        });
+        pairs.push({
+          en: `I will bring you a ${a.gift || "book"} and a ${a.familyGift || "scarf"} for your ${a.family || "mom"}.`,
+          zh: `我會帶${getOptionZh("gift", a.gift)}給你，也會帶${getOptionZh("familyGift", a.familyGift)}給你的${getOptionZh("family", a.family)}。`
+        });
       } else {
-        replyEn = matched.en || FALLBACK_DATA.replyRules.default;
-        replyZh = matched.zh || REPLY_ZH_FALLBACK[matchedKey] || REPLY_ZH_FALLBACK.default;
+        pairs.push({
+          en: `Working hard on ${a.effort || "learning English"} shows how strong your spirit is!`,
+          zh: `你今年努力${getOptionZh("effort", a.effort)}，展現了很棒的毅力！`
+        });
+        pairs.push({
+          en: `I hope your wish for ${a.wish || "good health for my family"} comes true soon.`,
+          zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。`
+        });
       }
 
-      return {
-        en: [
-          `Dear ${state.studentName},`,
-          `Ho ho ho! Thank you for your letter from Long-An Elementary School.`,
-          replyEn,
-          `Be kind, stay healthy, and have a wonderful Christmas!`,
-          `Love, Santa 🎅`
-        ].join("\n"),
-        zh: `聖誕老人中文翻譯：${replyZh}`
-      };
+      const q = a.question || "";
+      let qReplyEn = "Keep asking great questions and stay curious!";
+      let qReplyZh = "請繼續提出很棒的問題，保持好奇心！";
+      if (q.includes("reindeer")) {
+        qReplyEn = "My reindeer are doing great! Rudolph is ready to fly.";
+        qReplyZh = "我的麋鹿都很好！魯道夫準備好飛了。";
+      } else if (q.includes("cold")) {
+        qReplyEn = "Yes, it is very snowy and cold at the North Pole!";
+        qReplyZh = "沒錯，北極下著大雪而且很冷！";
+      } else if (q.includes("Christmas Eve")) {
+        qReplyEn = "I love warm milk and chocolate chip cookies on Christmas Eve!";
+        qReplyZh = "我最喜歡平安夜的溫牛奶與巧克力餅乾了！";
+      } else if (q.includes("sleigh")) {
+        qReplyEn = "I park my sleigh on the snowy roof of the North Pole workshop.";
+        qReplyZh = "我把雪橇停在北極工坊鋪滿雪的屋頂上。";
+      } else if (q.includes("travel")) {
+        qReplyEn = "With Christmas magic and my sleigh, we fly faster than the wind!";
+        qReplyZh = "靠著聖誕魔法與雪橇，我們飛得比風還快！";
+      } else if (q.includes("elves")) {
+        qReplyEn = "The elves rest, drink hot cocoa, and plan next year's toys.";
+        qReplyZh = "精靈們休息、喝熱可可，並規劃明年的玩具。";
+      } else if (q.includes("snow")) {
+        qReplyEn = "Canada and northern Europe often get huge snowfalls!";
+        qReplyZh = "加拿大與北歐通常會有很厚的降雪！";
+      } else if (q.includes("kind")) {
+        qReplyEn = "I read every letter and see how you care for others at Long-An!";
+        qReplyZh = "我讀了每一封信，也看見你在龍安關懷別人的心！";
+      }
+
+      pairs.push({ en: qReplyEn, zh: qReplyZh });
+      pairs.push({ en: `Love, Santa 🎅`, zh: `愛你的聖誕老公公 🎅` });
+      return pairs;
     }
 
-    function renderReplyTexts() {
-      const studentEl = document.getElementById("finalStudentText");
-      const santaEl = document.getElementById("finalSantaText");
-      const zhEl = document.getElementById("finalSantaZh");
+    function renderBilingualList(containerId, pairs) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = pairs.map(p => {
+        const enClass = replyMaskEnglish ? "bilingual-en masked" : "bilingual-en";
+        const enText = replyMaskEnglish ? "（點上方顯示英文或按朗讀）" : p.en;
+        const zhClass = (showZh && p.zh) ? "zh-line" : "zh-line hidden";
+        return `
+          <div class="bilingual-item">
+            <div class="${enClass}">${enText}</div>
+            <div class="${zhClass}">${toZhRubyHtml(p.zh || "")}</div>
+          </div>
+        `;
+      }).join("");
+    }
 
-      if (replyMaskEnglish) {
-        studentEl.textContent = "（中翻英練習中：已遮罩英文，請先試著口說）";
-        santaEl.textContent = "（中翻英練習中：先看下方中文翻譯，再點「聽聖誕老人回信」）";
-      } else {
-        studentEl.textContent = state.studentLetterPlain;
-        santaEl.textContent = state.santaReplyPlain;
-      }
-
-      zhEl.innerHTML = toZhRubyHtml(state.santaReplyZh || "");
-      zhEl.classList.toggle("hidden", !showZh || !state.santaReplyZh);
+    function renderReplyBilingual() {
+      renderBilingualList("finalStudentBilingual", state.studentPairs);
+      renderBilingualList("finalSantaBilingual", state.santaPairs);
     }
 
     function speakText(text, options = {}) {
@@ -984,12 +1051,12 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function speakLetter() { speakText(buildStudentLetterText(), { pitch: 1.0, rate: 0.92 }); }
+    function speakLetter() { speakText(state.studentLetterPlain || buildStudentPairs().map(p => p.en).join(" "), { pitch: 1.0, rate: 0.92 }); }
     function speakSantaReply() {
       const maleVoice = pickMaleEnglishVoice();
       const pitch = santaVoiceStyle === "deep" ? 0.82 : 0.94;
       const rate = santaVoiceStyle === "deep" ? 0.88 : 0.94;
-      speakText(state.santaReplyPlain || buildSantaReplyObj().en, { voice: maleVoice, pitch, rate });
+      speakText(state.santaReplyPlain || buildSantaDynamicPairs().map(p => p.en).join(" "), { voice: maleVoice, pitch, rate });
     }
 
     function listenStudent() {
@@ -1007,15 +1074,16 @@
     }
 
     async function sendLetterToSanta() {
-      state.studentLetterPlain = buildStudentLetterText();
-      const replyObj = buildSantaReplyObj();
-      state.santaReplyPlain = replyObj.en;
-      state.santaReplyZh = replyObj.zh;
+      state.studentPairs = buildStudentPairs();
+      state.santaPairs = buildSantaDynamicPairs();
+      state.studentLetterPlain = state.studentPairs.map(p => p.en).join("\n");
+      state.santaReplyPlain = state.santaPairs.map(p => p.en).join("\n");
       replyMaskEnglish = false;
+      document.getElementById("replyToggleEnBtn").textContent = "🙈 遮罩英文練習";
 
-      applyCardTheme("finalStudentCard", state.cardStyle);
+      syncAllCardThemes();
       document.getElementById("finalSchoolTag").textContent = `龍安國小 ${state.studentClass}-${state.studentSeat}`;
-      renderReplyTexts();
+      renderReplyBilingual();
 
       document.getElementById("letterView").classList.add("hidden");
       document.getElementById("c2eBox").classList.add("hidden");
