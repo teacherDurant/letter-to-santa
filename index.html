@@ -168,9 +168,7 @@
       border-radius: 24px;
       padding: 24px 26px 34px;
       position: relative;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
+      overflow: hidden;
       min-height: 360px;
       border: 4px solid var(--red);
       background-color: #fff;
@@ -180,7 +178,26 @@
 
     .letter-paper.santa-card { border-color: var(--bg-green); }
 
-    /* 卡片波浪留白安全區：避開四邊與底部角色插畫 */
+    .card-bg-img {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .letter-paper.has-bg-image .card-bg-img {
+      display: block;
+    }
+
+    .letter-paper > :not(.card-bg-img) {
+      position: relative;
+      z-index: 1;
+    }
+
     .letter-paper.has-bg-image {
       padding: 72px 48px 108px;
       min-height: 500px;
@@ -262,14 +279,9 @@
       overflow-y: auto;
     }
 
-    /* 截圖時展開全部內容，避免捲動裁切 */
     .dual-grid.is-capturing .bilingual-list {
       max-height: none;
       overflow: visible;
-    }
-
-    .dual-grid.is-capturing .letter-paper.has-bg-image {
-      background-size: 100% 100%;
     }
 
     .bilingual-item { border-bottom: 1px dashed #d8cbb4; padding-bottom: 6px; }
@@ -472,6 +484,7 @@
 
     <section id="letterView" class="hidden">
       <div class="letter-paper style-snowman" id="letterPaper">
+        <img class="card-bg-img" id="letterBgImg" alt="">
         <div class="letter-banner">
           <span>✉️ North Pole Mail・北極郵局</span>
           <span id="studentBadge">301-05 Amy</span>
@@ -504,10 +517,12 @@
 
       <div class="dual-grid" id="captureArea">
         <div class="letter-paper style-snowman" id="finalStudentCard">
+          <img class="card-bg-img" id="finalStudentBgImg" alt="">
           <div class="letter-banner"><span>📝 學生的信</span><span id="finalSchoolTag">龍安國小</span></div>
           <div class="bilingual-list" id="finalStudentBilingual"></div>
         </div>
         <div class="letter-paper santa-card style-snowman" id="finalSantaCard">
+          <img class="card-bg-img" id="finalSantaBgImg" alt="">
           <div class="letter-banner" style="background:#184d36;"><span>🎅 聖誕老公公回信</span><span>North Pole</span></div>
           <div class="bilingual-list" id="finalSantaBilingual"></div>
         </div>
@@ -767,7 +782,6 @@
 
       const promise = new Promise(resolve => {
         const img = new Image();
-        img.crossOrigin = "anonymous";
         img.onload = async () => {
           if (typeof img.decode === "function") {
             try { await img.decode(); } catch (_) {}
@@ -818,19 +832,20 @@
       syncAllCardThemes();
     }
 
-    async function applyCardTheme(elementId, cardId, extraClass = "") {
+    async function applyCardTheme(elementId, bgImgId, cardId, extraClass = "") {
       const el = document.getElementById(elementId);
+      const bgImg = document.getElementById(bgImgId);
       if (!el) return false;
       const list = (DB.cards && DB.cards.length) ? DB.cards : FALLBACK_DATA.cards;
       const card = list.find(c => c.id === cardId) || list[0];
       el.className = `letter-paper ${extraClass} ${card.fallbackClass || "style-airmail"}`.trim();
-      el.style.backgroundImage = "";
       el.classList.remove("has-bg-image");
+      if (bgImg) bgImg.removeAttribute("src");
 
       if (!card.image) return false;
       const ok = await loadCardImage(card.image);
-      if (ok) {
-        el.style.backgroundImage = `url("${card.image}")`;
+      if (ok && bgImg) {
+        bgImg.src = card.image;
         el.classList.add("has-bg-image");
       }
       return ok;
@@ -838,9 +853,9 @@
 
     async function syncAllCardThemes() {
       await Promise.all([
-        applyCardTheme("letterPaper", state.cardStyle),
-        applyCardTheme("finalStudentCard", state.cardStyle),
-        applyCardTheme("finalSantaCard", state.cardStyle, "santa-card")
+        applyCardTheme("letterPaper", "letterBgImg", state.cardStyle),
+        applyCardTheme("finalStudentCard", "finalStudentBgImg", state.cardStyle),
+        applyCardTheme("finalSantaCard", "finalSantaBgImg", state.cardStyle, "santa-card")
       ]);
     }
 
@@ -1183,6 +1198,17 @@
       rec.start();
     }
 
+    async function waitImgReady(imgEl) {
+      if (!imgEl || !imgEl.getAttribute("src")) return;
+      if (imgEl.complete && imgEl.naturalWidth > 0) return;
+      await new Promise(resolve => {
+        const done = () => resolve();
+        imgEl.addEventListener("load", done, { once: true });
+        imgEl.addEventListener("error", done, { once: true });
+        setTimeout(done, 1200);
+      });
+    }
+
     async function sendLetterToSanta() {
       if (!validateStudentInfo(false)) {
         goHome();
@@ -1206,6 +1232,10 @@
 
       setStatus("⏳ 正在載入卡片底圖並準備截圖...");
       await syncAllCardThemes();
+      await Promise.all([
+        waitImgReady(document.getElementById("finalStudentBgImg")),
+        waitImgReady(document.getElementById("finalSantaBgImg"))
+      ]);
       if (document.fonts && document.fonts.ready) {
         try { await document.fonts.ready; } catch (_) {}
       }
@@ -1217,15 +1247,19 @@
     async function captureDualImage() {
       const area = document.getElementById("captureArea");
       await syncAllCardThemes();
+      await Promise.all([
+        waitImgReady(document.getElementById("finalStudentBgImg")),
+        waitImgReady(document.getElementById("finalSantaBgImg"))
+      ]);
       area.classList.add("is-capturing");
       await nextFrame();
 
       try {
         const canvas = await html2canvas(area, {
-          scale: 1.5,
+          scale: 1.35,
           backgroundColor: "#fdf8ee",
-          useCORS: true,
-          scrollY: -window.scrollY
+          useCORS: false,
+          allowTaint: true
         });
         return canvas.toDataURL("image/png");
       } finally {
