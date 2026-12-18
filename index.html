@@ -35,6 +35,40 @@
       justify-content: center;
       align-items: flex-start;
       color: var(--text-dark);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 卡片以外的背景雪花層 */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+      user-select: none;
+      animation-name: snowFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -24px, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(var(--drift, 18px), 50vh, 0) rotate(180deg);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 18px) * -0.5), 106vh, 0) rotate(360deg);
+      }
     }
 
     .app-container {
@@ -45,6 +79,8 @@
       border: 6px solid #222;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
       padding: 24px 28px 34px;
+      position: relative;
+      z-index: 2;
     }
 
     .header {
@@ -94,6 +130,23 @@
     }
 
     .pill-btn.active { background: var(--bg-green); color: #fff; }
+
+    .music-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: #eef6f1;
+      border: 2px solid #9ec4ae;
+      margin-bottom: 14px;
+    }
+
+    .music-info { font-size: 14px; font-weight: 700; color: var(--bg-green); }
+    .music-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .music-volume { width: 110px; accent-color: var(--bg-green); cursor: pointer; }
 
     .rotate-tip {
       display: none;
@@ -189,14 +242,8 @@
       z-index: 0;
     }
 
-    .letter-paper.has-bg-image .card-bg-img {
-      display: block;
-    }
-
-    .letter-paper > :not(.card-bg-img) {
-      position: relative;
-      z-index: 1;
-    }
+    .letter-paper.has-bg-image .card-bg-img { display: block; }
+    .letter-paper > :not(.card-bg-img) { position: relative; z-index: 1; }
 
     .letter-paper.has-bg-image {
       padding: 72px 48px 108px;
@@ -413,6 +460,8 @@
   </style>
 </head>
 <body class="show-zhuyin">
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
   <div class="app-container">
     <div class="header">
       <div class="brand-box">
@@ -426,6 +475,7 @@
       </div>
 
       <div class="top-controls">
+        <button class="pill-btn active" id="snowBtn" onclick="toggleSnow()">❄️ 下雪特效</button>
         <button class="pill-btn active" id="zhuyinBtn" onclick="toggleZhuyin()">ㄅ 中文注音</button>
         <button class="pill-btn active" id="zhBtn" onclick="toggleZh()">中翻譯</button>
         <button class="pill-btn" id="c2eBtn" onclick="toggleC2E()">中翻英挑戰</button>
@@ -438,6 +488,15 @@
     </div>
 
     <section id="homeView">
+      <div class="music-banner">
+        <div class="music-info" id="musicStatusText">🎵 背景聖誕音樂：assets/audio/christmas-bgm.mp3</div>
+        <div class="music-actions">
+          <button class="pill-btn" type="button" id="musicBtn" onclick="toggleBgm()">▶️ 播放音樂</button>
+          <label for="volumeRange" style="font-size:13px;font-weight:700;color:#184d36;">音量</label>
+          <input class="music-volume" id="volumeRange" type="range" min="0" max="1" step="0.05" value="0.35" oninput="setBgmVolume(this.value)">
+        </div>
+      </div>
+
       <div class="section-title">✏️ 1. 寫下你的資料（三欄皆為必填）</div>
       <div class="student-form">
         <div class="input-group">
@@ -539,6 +598,8 @@
     <div class="status-msg" id="statusMsg"></div>
   </div>
 
+  <audio id="bgmAudio" src="assets/audio/christmas-bgm.mp3" loop preload="metadata"></audio>
+
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby7juHKx-j1WFRdu8tZVB2H7vOwTMeqU7RJkfFCM6DzXBOv3n50PrdweeGOKfgE1Ii4/exec";
 
@@ -634,6 +695,7 @@
     let DB = FALLBACK_DATA;
     let showZh = true;
     let showZhuyin = true;
+    let showSnow = true;
     let c2eChallenge = false;
     let replyMaskEnglish = false;
     let revealedOptions = {};
@@ -654,6 +716,70 @@
       studentLetterPlain: "",
       santaReplyPlain: ""
     };
+
+    function initSnowEffect() {
+      const layer = document.getElementById("snowLayer");
+      layer.innerHTML = "";
+      const flakes = ["❄", "❅", "✦", "•"];
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement("span");
+        el.className = "snowflake";
+        el.textContent = flakes[i % flakes.length];
+        el.style.left = `${(i * 3.1 + (i % 5) * 1.4) % 100}%`;
+        el.style.fontSize = `${12 + (i % 4) * 5}px`;
+        el.style.opacity = `${0.45 + (i % 4) * 0.15}`;
+        el.style.animationDuration = `${8 + (i % 7) * 2.1}s`;
+        el.style.animationDelay = `${-(i % 9) * 1.6}s`;
+        el.style.setProperty("--drift", `${(i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 8)}px`);
+        layer.appendChild(el);
+      }
+    }
+
+    function toggleSnow() {
+      showSnow = !showSnow;
+      document.getElementById("snowLayer").classList.toggle("hidden", !showSnow);
+      document.getElementById("snowBtn").classList.toggle("active", showSnow);
+    }
+
+    function initBgmControls() {
+      const audio = document.getElementById("bgmAudio");
+      const volRange = document.getElementById("volumeRange");
+      const btn = document.getElementById("musicBtn");
+      const info = document.getElementById("musicStatusText");
+      audio.volume = Number(volRange.value || 0.35);
+
+      audio.addEventListener("error", () => {
+        btn.textContent = "⚠️ 找不到音檔";
+        info.textContent = "請確認已上傳 assets/audio/christmas-bgm.mp3";
+      });
+    }
+
+    function setBgmVolume(val) {
+      const audio = document.getElementById("bgmAudio");
+      audio.volume = Math.max(0, Math.min(1, Number(val)));
+    }
+
+    async function toggleBgm() {
+      const audio = document.getElementById("bgmAudio");
+      const btn = document.getElementById("musicBtn");
+      const info = document.getElementById("musicStatusText");
+
+      if (!audio.paused) {
+        audio.pause();
+        btn.textContent = "▶️ 播放音樂";
+        info.textContent = "🎵 背景聖誕音樂：已暫停";
+        return;
+      }
+
+      try {
+        await audio.play();
+        btn.textContent = "⏸️ 暫停音樂";
+        info.textContent = "🎵 背景聖誕音樂：播放中";
+      } catch (_) {
+        btn.textContent = "▶️ 播放音樂";
+        info.textContent = "⚠️ 無法播放，請確認 assets/audio/christmas-bgm.mp3 已上傳";
+      }
+    }
 
     function toZhRubyHtml(text) {
       if (!text) return "";
@@ -690,6 +816,8 @@
     }
 
     async function initApp() {
+      initSnowEffect();
+      initBgmControls();
       loadVoices();
       if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
         window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
@@ -879,23 +1007,24 @@
       document.querySelectorAll(".zh-line").forEach(el => el.classList.toggle("hidden", !showZh || !el.textContent.trim()));
     }
 
+    function syncC2EControls() {
+      document.getElementById("c2eBtn").classList.toggle("active", c2eChallenge);
+      const isReplyVisible = !document.getElementById("replyView").classList.contains("hidden");
+      document.getElementById("c2eBox").classList.toggle("hidden", !c2eChallenge || isReplyVisible);
+      document.getElementById("replyC2EBox").classList.toggle("hidden", !c2eChallenge || !isReplyVisible);
+      document.getElementById("replyToggleEnBtn").textContent = replyMaskEnglish ? "👁️ 顯示英文原文" : "🙈 遮罩英文練習";
+    }
+
     function toggleC2E() {
       c2eChallenge = !c2eChallenge;
       if (c2eChallenge && !showZh) {
         showZh = true;
         document.getElementById("zhBtn").classList.add("active");
       }
-      document.getElementById("c2eBtn").classList.toggle("active", c2eChallenge);
-
-      const isReplyVisible = !document.getElementById("replyView").classList.contains("hidden");
-      document.getElementById("c2eBox").classList.toggle("hidden", !c2eChallenge || isReplyVisible);
-      document.getElementById("replyC2EBox").classList.toggle("hidden", !c2eChallenge || !isReplyVisible);
-
       if (!c2eChallenge) {
         replyMaskEnglish = false;
-        document.getElementById("replyToggleEnBtn").textContent = "🙈 遮罩英文練習";
       }
-
+      syncC2EControls();
       renderPicker();
       updateC2EPrompt();
       renderReplyBilingual();
@@ -903,7 +1032,7 @@
 
     function toggleReplyEnglishMask() {
       replyMaskEnglish = !replyMaskEnglish;
-      document.getElementById("replyToggleEnBtn").textContent = replyMaskEnglish ? "👁️ 顯示英文原文" : "🙈 遮罩英文練習";
+      syncC2EControls();
       renderReplyBilingual();
     }
 
@@ -949,7 +1078,7 @@
       document.getElementById("replyView").classList.add("hidden");
       document.getElementById("replyC2EBox").classList.add("hidden");
       document.getElementById("letterView").classList.remove("hidden");
-      document.getElementById("c2eBox").classList.toggle("hidden", !c2eChallenge);
+      syncC2EControls();
       setStatus("點選黃色填空更換選項；注音只會顯示在中文上。");
     }
 
@@ -1220,7 +1349,6 @@
       state.studentLetterPlain = state.studentPairs.map(p => p.en).join("\n");
       state.santaReplyPlain = state.santaPairs.map(p => p.en).join("\n");
       replyMaskEnglish = false;
-      document.getElementById("replyToggleEnBtn").textContent = "🙈 遮罩英文練習";
 
       document.getElementById("finalSchoolTag").textContent = `龍安國小 ${state.studentClass}-${state.studentSeat}`;
       renderReplyBilingual();
@@ -1228,7 +1356,7 @@
       document.getElementById("letterView").classList.add("hidden");
       document.getElementById("c2eBox").classList.add("hidden");
       document.getElementById("replyView").classList.remove("hidden");
-      document.getElementById("replyC2EBox").classList.toggle("hidden", !c2eChallenge);
+      syncC2EControls();
 
       setStatus("⏳ 正在載入卡片底圖並準備截圖...");
       await syncAllCardThemes();
@@ -1246,6 +1374,17 @@
 
     async function captureDualImage() {
       const area = document.getElementById("captureArea");
+      const snowLayer = document.getElementById("snowLayer");
+      const prevC2E = c2eChallenge;
+      const prevMask = replyMaskEnglish;
+      const prevSnowHidden = snowLayer.classList.contains("hidden");
+
+      c2eChallenge = false;
+      replyMaskEnglish = false;
+      snowLayer.classList.add("hidden");
+      syncC2EControls();
+      renderReplyBilingual();
+
       await syncAllCardThemes();
       await Promise.all([
         waitImgReady(document.getElementById("finalStudentBgImg")),
@@ -1264,6 +1403,11 @@
         return canvas.toDataURL("image/png");
       } finally {
         area.classList.remove("is-capturing");
+        snowLayer.classList.toggle("hidden", prevSnowHidden);
+        c2eChallenge = prevC2E;
+        replyMaskEnglish = prevMask;
+        syncC2EControls();
+        renderReplyBilingual();
       }
     }
 
