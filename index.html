@@ -538,6 +538,48 @@
       display: block;
     }
 
+    /* 橫式檢視：單張寬幅置中 */
+    .gallery-stage[data-layout="landscape"] .gallery-frame {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .gallery-stage[data-layout="landscape"] .gallery-frame img {
+      width: auto;
+      max-width: 100%;
+      max-height: 70vh;
+    }
+
+    /* 直式檢視：單欄堆疊 */
+    .gallery-stage[data-layout="portrait"] .gallery-frame {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    /* 自動模式：電腦/大螢幕橫式預設橫向單組，手機/平板直式預設直式 */
+    @media (min-width: 900px) and (orientation: landscape) {
+      .gallery-stage[data-layout="auto"] .gallery-frame {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .gallery-stage[data-layout="auto"] .gallery-frame img {
+        width: auto;
+        max-width: 100%;
+        max-height: 70vh;
+      }
+    }
+
+    @media (max-width: 899px), (orientation: portrait) {
+      .gallery-stage[data-layout="auto"] .gallery-frame {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+    }
+
     .gallery-caption { margin-top: 12px; color: #fdf8ee; font-size: 16px; font-weight: 700; }
 
     .gallery-thumbs {
@@ -651,7 +693,7 @@
       <div class="input-group email-row">
         <label for="emailPrefixInput">學校信箱帳號（寄送雙信截圖用）<span class="req-mark">*</span></label>
         <div class="email-input-wrap" id="emailWrap">
-          <input id="emailPrefixInput" type="text" placeholder="輸入帳號前綴，例: laps+學號" autocomplete="username" required>
+          <input id="emailPrefixInput" type="text" placeholder="輸入帳號前綴，例:laps+學號" autocomplete="username" required>
           <span class="email-domain-badge">@student.laps.tyc.edu.tw</span>
         </div>
       </div>
@@ -749,6 +791,11 @@
             <option value="中年級">中年級</option>
             <option value="高年級">高年級</option>
           </select>
+          <select id="galleryLayoutMode" onchange="applyGalleryLayout()">
+            <option value="auto" selected>版面：自動</option>
+            <option value="landscape">橫式檢視</option>
+            <option value="portrait">直式檢視</option>
+          </select>
           <select id="galleryInterval" onchange="restartGalleryTimer()">
             <option value="4000">4 秒</option>
             <option value="6000" selected>6 秒</option>
@@ -764,7 +811,7 @@
         </div>
       </div>
 
-      <div class="gallery-stage" id="galleryStage">
+      <div class="gallery-stage" id="galleryStage" data-layout="auto">
         <div class="gallery-frame" id="galleryFrame"></div>
         <div class="gallery-caption" id="galleryCaption">正在載入雲端硬碟照片...</div>
         <div class="gallery-thumbs" id="galleryThumbs"></div>
@@ -793,6 +840,16 @@
       "a new basketball": "一顆新籃球", "a comic book": "一本漫畫書", "good health for my family": "家人健康", "peace around the world": "世界和平", "a clean ocean": "乾淨的海洋", "more time to travel": "更多旅行時間"
     };
 
+    const PLURAL_PHRASES = new Set([
+      "shoes on springs", "roller skates", "flowers", "cookies", "dogs", "cats",
+      "apples", "fish", "stars", "snow", "music", "good health for my family",
+      "peace around the world", "more time to travel"
+    ]);
+
+    const UNCOUNTABLE_PHRASES = new Set([
+      "snow", "music", "good health for my family", "peace around the world", "more time to travel"
+    ]);
+
     const FALLBACK_DATA = {
       cards: [
         { id: "ocean-adventure", title: "海底探險款", subtitle: "海龜鯨魚與珊瑚", emoji: "🐠", image: "assets/cards/ocean-adventure.png", fallbackClass: "style-snowman" },
@@ -808,7 +865,7 @@
             { segments: [{ text: "Dear Santa," }], zh: "親愛的聖誕老公公：" },
             { segments: [{ text: "I am" }], blankId: "age", afterSegments: [{ text: "years old." }], zh: "我今年幾歲。" },
             { segments: [{ text: "I like" }], blankId: "like", afterSegments: [{ text: "." }], zh: "我喜歡……。" },
-            { segments: [{ text: "I want a" }], blankId: "gift", afterSegments: [{ text: "." }], zh: "我想要一個……。" },
+            { segments: [{ text: "I want" }], blankId: "gift", afterSegments: [{ text: "." }], zh: "我想要……。" },
             { segments: [{ text: "Merry Christmas!" }], zh: "聖誕快樂！" }
           ],
           options: {
@@ -884,6 +941,36 @@
       return t;
     }
 
+    function startsWithVowelSound(phrase) {
+      const p = String(phrase || "").trim().toLowerCase();
+      if (!p) return false;
+      if (/^(honest|hour|heir)/.test(p)) return true;
+      if (/^(uni|use|user|euro|one|once)/.test(p)) return false;
+      return /^[aeiou]/.test(p);
+    }
+
+    function isPluralOrUncountable(phrase) {
+      const p = String(phrase || "").trim().toLowerCase();
+      if (!p) return false;
+      if (PLURAL_PHRASES.has(p) || UNCOUNTABLE_PHRASES.has(p)) return true;
+      if (/^(a |an |the |some |my |your |two |three |four |five |six |seven |eight |nine |ten )/.test(p)) return true;
+      const firstWord = p.split(/\s+/)[0];
+      if (firstWord.endsWith("s") && !firstWord.endsWith("ss") && !firstWord.endsWith("us") && !firstWord.endsWith("is")) {
+        return true;
+      }
+      return false;
+    }
+
+    function formatNounPhrase(phrase, forceArticle = true) {
+      const raw = String(phrase || "").trim();
+      if (!raw) return "";
+      const lower = raw.toLowerCase();
+      if (/^(a |an |the |some |my |your )/.test(lower)) return raw;
+      if (!forceArticle || isPluralOrUncountable(raw)) return raw;
+      const article = startsWithVowelSound(raw) ? "an" : "a";
+      return `${article} ${raw}`;
+    }
+
     function initSnowEffect() {
       const layer = document.getElementById("snowLayer");
       layer.innerHTML = "";
@@ -930,15 +1017,8 @@
 
     async function toggleBgm() {
       const audio = document.getElementById("bgmAudio");
-      if (!audio.paused) {
-        audio.pause();
-        return;
-      }
-      try {
-        await audio.play();
-      } catch (_) {
-        syncBgmUi("▶️ 播放音樂", "無法播放");
-      }
+      if (!audio.paused) { audio.pause(); return; }
+      try { await audio.play(); } catch (_) { syncBgmUi("▶️ 播放音樂", "無法播放"); }
     }
 
     function loadVoices() {
@@ -982,10 +1062,8 @@
         osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.04, now);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.26);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.26);
       } catch (_) {}
     }
 
@@ -998,26 +1076,18 @@
     }
 
     async function initApp() {
-      initSnowEffect();
-      initBgmControls();
-      loadVoices();
+      initSnowEffect(); initBgmControls(); loadVoices();
       if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
         window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
       }
-
       try {
         const res = await fetch("./questions.json", { cache: "no-store" });
         if (res.ok) {
           const parsed = await res.json();
           if (parsed && parsed.grades && Array.isArray(parsed.cards) && parsed.cards.length) DB = parsed;
         }
-      } catch (_) {
-        DB = FALLBACK_DATA;
-      }
-
-      renderCardSelector();
-      bindGradeCards();
-      bindRequiredInputs();
+      } catch (_) { DB = FALLBACK_DATA; }
+      renderCardSelector(); bindGradeCards(); bindRequiredInputs();
     }
 
     function bindRequiredInputs() {
@@ -1061,10 +1131,7 @@
         const firstInvalid = [classInput, seatInput, nameInput, emailPrefixInput].find(el =>
           el.classList.contains("invalid") || (el.id === "emailPrefixInput" && emailWrap.classList.contains("invalid"))
         );
-        if (firstInvalid) {
-          firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-          firstInvalid.focus();
-        }
+        if (firstInvalid) { firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" }); firstInvalid.focus(); }
         setStatus(`⚠️ 請先填寫完整資料才能寫信：缺少「${missing.join("、")}」。`);
         return false;
       }
@@ -1092,12 +1159,7 @@
       if (imageCache.has(src)) return imageCache.get(src);
       const promise = new Promise(resolve => {
         const img = new Image();
-        img.onload = async () => {
-          if (typeof img.decode === "function") {
-            try { await img.decode(); } catch (_) {}
-          }
-          resolve(true);
-        };
+        img.onload = async () => { if (typeof img.decode === "function") { try { await img.decode(); } catch (_) {} } resolve(true); };
         img.onerror = () => resolve(false);
         img.src = src;
       });
@@ -1110,21 +1172,14 @@
       container.innerHTML = "";
       const list = (DB.cards && DB.cards.length) ? DB.cards : FALLBACK_DATA.cards;
       state.cardStyle = list[0].id;
-
       list.forEach((card, idx) => {
         const el = document.createElement("div");
         el.className = "select-card" + (idx === 0 ? " active" : "");
         el.dataset.style = card.id;
-        el.innerHTML = `
-          <div class="style-preview ${card.fallbackClass || "style-airmail"}">${card.emoji || "💌"}</div>
-          <span class="card-title">${card.title}</span>
-          <span class="card-sub">${card.subtitle || ""}</span>
-        `;
+        el.innerHTML = `<div class="style-preview ${card.fallbackClass || "style-airmail"}">${card.emoji || "💌"}</div><span class="card-title">${card.title}</span><span class="card-sub">${card.subtitle || ""}</span>`;
         const preview = el.querySelector(".style-preview");
         if (card.image) {
-          loadCardImage(card.image).then(ok => {
-            if (ok) { preview.style.backgroundImage = `url("${card.image}")`; preview.textContent = ""; }
-          });
+          loadCardImage(card.image).then(ok => { if (ok) { preview.style.backgroundImage = `url("${card.image}")`; preview.textContent = ""; } });
         }
         el.addEventListener("click", () => {
           container.querySelectorAll(".select-card").forEach(c => c.classList.remove("active"));
@@ -1134,13 +1189,11 @@
         });
         container.appendChild(el);
       });
-
       syncAllCardThemes();
     }
 
     async function applyCardTheme(elementId, bgImgId, cardId, extraClass = "") {
-      const el = document.getElementById(elementId);
-      const bgImg = document.getElementById(bgImgId);
+      const el = document.getElementById(elementId); const bgImg = document.getElementById(bgImgId);
       if (!el) return false;
       const list = (DB.cards && DB.cards.length) ? DB.cards : FALLBACK_DATA.cards;
       const card = list.find(c => c.id === cardId) || list[0];
@@ -1161,9 +1214,7 @@
       ]);
     }
 
-    function nextFrame() {
-      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    }
+    function nextFrame() { return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); }
 
     function toggleZh() {
       showZh = !showZh;
@@ -1183,22 +1234,11 @@
       c2eChallenge = !c2eChallenge;
       if (c2eChallenge && !showZh) { showZh = true; document.getElementById("zhBtn").classList.add("active"); }
       if (!c2eChallenge) replyMaskEnglish = false;
-      syncC2EControls();
-      renderPicker();
-      updateC2EPrompt();
-      renderReplyBilingual();
+      syncC2EControls(); renderPicker(); updateC2EPrompt(); renderReplyBilingual();
     }
 
-    function toggleReplyEnglishMask() {
-      replyMaskEnglish = !replyMaskEnglish;
-      syncC2EControls();
-      renderReplyBilingual();
-    }
-
-    function stopGalleryTimer() {
-      clearInterval(galleryTimer);
-      galleryTimer = null;
-    }
+    function toggleReplyEnglishMask() { replyMaskEnglish = !replyMaskEnglish; syncC2EControls(); renderReplyBilingual(); }
+    function stopGalleryTimer() { clearInterval(galleryTimer); galleryTimer = null; }
 
     function setActiveView(viewId) {
       ["homeView", "letterView", "replyView", "galleryView"].forEach(id => {
@@ -1208,21 +1248,12 @@
       if (viewId !== "galleryView") stopGalleryTimer();
     }
 
-    function goHome() {
-      setActiveView("homeView");
-      document.getElementById("c2eBox").classList.add("hidden");
-      document.getElementById("replyC2EBox").classList.add("hidden");
-      setStatus("");
-    }
+    function goHome() { setActiveView("homeView"); document.getElementById("c2eBox").classList.add("hidden"); document.getElementById("replyC2EBox").classList.add("hidden"); setStatus(""); }
 
     async function openGalleryView() {
-      setActiveView("galleryView");
-      document.getElementById("c2eBox").classList.add("hidden");
-      document.getElementById("replyC2EBox").classList.add("hidden");
+      setActiveView("galleryView"); document.getElementById("c2eBox").classList.add("hidden"); document.getElementById("replyC2EBox").classList.add("hidden");
       const audio = document.getElementById("bgmAudio");
-      if (audio && audio.paused) {
-        try { await audio.play(); } catch (_) {}
-      }
+      if (audio && audio.paused) { try { await audio.play(); } catch (_) {} }
       await loadGalleryPhotos();
     }
 
@@ -1234,13 +1265,25 @@
         const res = await fetch(`${GAS_WEB_APP_URL}?action=gallery&grade=${encodeURIComponent(grade)}`, { cache: "no-store" });
         const data = await res.json();
         galleryItems = (data && data.status === "success" && Array.isArray(data.items)) ? data.items : [];
-      } catch (_) {
-        galleryItems = [];
-      }
+      } catch (_) { galleryItems = []; }
       galleryIndex = 0;
-      renderGallerySlide();
+      applyGalleryLayout();
       renderGalleryThumbs();
       restartGalleryTimer();
+    }
+
+    function getEffectiveGalleryLayout() {
+      const mode = document.getElementById("galleryLayoutMode")?.value || "auto";
+      if (mode !== "auto") return mode;
+      const isLandscape = window.matchMedia("(min-width: 900px) and (orientation: landscape)").matches;
+      return isLandscape ? "landscape" : "portrait";
+    }
+
+    function applyGalleryLayout() {
+      const stage = document.getElementById("galleryStage");
+      const mode = document.getElementById("galleryLayoutMode")?.value || "auto";
+      if (stage) stage.setAttribute("data-layout", mode);
+      renderGallerySlide();
     }
 
     function renderGallerySlide() {
@@ -1251,41 +1294,47 @@
         caption.textContent = "目前沒有符合的 PNG 作品（請確認 GAS 已更新 action=gallery 與資料夾權限）";
         return;
       }
-      const leftIdx = galleryIndex % galleryItems.length;
-      const rightIdx = (galleryIndex + 1) % galleryItems.length;
-      const left = galleryItems[leftIdx];
-      const right = galleryItems.length > 1 ? galleryItems[rightIdx] : null;
 
-      frame.innerHTML = right
-        ? `<img src="${left.imageUrl}" alt="${left.name}"><img src="${right.imageUrl}" alt="${right.name}">`
-        : `<img src="${left.imageUrl}" alt="${left.name}">`;
+      const effective = getEffectiveGalleryLayout();
+      const idx = galleryIndex % galleryItems.length;
+      const cur = galleryItems[idx];
 
-      caption.textContent = right
-        ? `[左右對照] ${left.name} ｜ ${right.name}（${leftIdx + 1}–${rightIdx + 1} / ${galleryItems.length}）`
-        : `[${left.folder || "作品"}] ${left.name}（1 / ${galleryItems.length}）`;
-
-      document.querySelectorAll(".gallery-thumb").forEach((el, i) => {
-        el.classList.toggle("active", i === leftIdx || (right && i === rightIdx));
-      });
+      if (effective === "landscape") {
+        frame.innerHTML = `<img src="${cur.imageUrl}" alt="${cur.name}">`;
+        caption.textContent = `[橫式檢視] ${cur.name}（${idx + 1} / ${galleryItems.length}）`;
+        document.querySelectorAll(".gallery-thumb").forEach((el, i) => el.classList.toggle("active", i === idx));
+      } else {
+        const nextIdx = (idx + 1) % galleryItems.length;
+        const next = galleryItems[nextIdx];
+        frame.innerHTML = galleryItems.length > 1
+          ? `<img src="${cur.imageUrl}" alt="${cur.name}"><img src="${next.imageUrl}" alt="${next.name}">`
+          : `<img src="${cur.imageUrl}" alt="${cur.name}">`;
+        caption.textContent = galleryItems.length > 1
+          ? `[直式檢視] ${cur.name} ｜ ${next.name}（${idx + 1}–${nextIdx + 1} / ${galleryItems.length}）`
+          : `[直式檢視] ${cur.name}（1 / ${galleryItems.length}）`;
+        document.querySelectorAll(".gallery-thumb").forEach((el, i) => {
+          el.classList.toggle("active", i === idx || (galleryItems.length > 1 && i === nextIdx));
+        });
+      }
     }
 
     function renderGalleryThumbs() {
       const wrap = document.getElementById("galleryThumbs");
-      wrap.innerHTML = galleryItems.map((item, i) =>
-        `<img class="gallery-thumb ${i === 0 ? "active" : ""}" src="${item.imageUrl}" alt="${item.name}" onclick="selectGallerySlide(${i})">`
-      ).join("");
+      wrap.innerHTML = galleryItems.map((item, i) => `<img class="gallery-thumb ${i === 0 ? "active" : ""}" src="${item.imageUrl}" alt="${item.name}" onclick="selectGallerySlide(${i})">`).join("");
     }
 
     function selectGallerySlide(i) { galleryIndex = i; renderGallerySlide(); restartGalleryTimer(); }
+
     function nextGallerySlide() {
       if (!galleryItems.length) return;
-      const step = galleryItems.length > 1 ? 2 : 1;
+      const step = (getEffectiveGalleryLayout() === "portrait" && galleryItems.length > 1) ? 2 : 1;
       galleryIndex = (galleryIndex + step) % galleryItems.length;
       renderGallerySlide();
     }
+
     function prevGallerySlide() {
       if (!galleryItems.length) return;
-      const step = galleryItems.length > 1 ? 2 : 1;
+      const step = (getEffectiveGalleryLayout() === "portrait" && galleryItems.length > 1) ? 2 : 1;
       galleryIndex = (galleryIndex - step + galleryItems.length * 2) % galleryItems.length;
       renderGallerySlide();
     }
@@ -1301,8 +1350,7 @@
     function restartGalleryTimer() {
       stopGalleryTimer();
       if (!galleryPlaying || !galleryItems.length) return;
-      const ms = Number(document.getElementById("galleryInterval").value || 6000);
-      galleryTimer = setInterval(nextGallerySlide, ms);
+      galleryTimer = setInterval(nextGallerySlide, Number(document.getElementById("galleryInterval").value || 6000));
     }
 
     function toggleGalleryFullscreen() {
@@ -1310,6 +1358,12 @@
       if (document.fullscreenElement) document.exitFullscreen?.();
       else stage.requestFullscreen?.();
     }
+
+    window.addEventListener("resize", () => {
+      if (!document.getElementById("galleryView").classList.contains("hidden")) {
+        renderGallerySlide();
+      }
+    });
 
     function renderPlainSegments(segments) { return (segments || []).map(seg => `<span>${seg.text}</span>`).join(""); }
 
@@ -1327,9 +1381,7 @@
       document.getElementById("studentBadge").textContent = `${state.studentClass}-${state.studentSeat} ${state.studentName}`;
       await syncAllCardThemes();
       renderLetterLines(); renderPicker(); updateC2EPrompt();
-      setActiveView("letterView");
-      document.getElementById("replyC2EBox").classList.add("hidden");
-      syncC2EControls();
+      setActiveView("letterView"); document.getElementById("replyC2EBox").classList.add("hidden"); syncC2EControls();
       setStatus(`已記錄信箱：${state.studentEmail}；點選黃色填空更換選項。`);
     }
 
@@ -1340,13 +1392,31 @@
       gradeData.lines.forEach(line => {
         const row = document.createElement("div"); row.className = "line-row";
         const en = document.createElement("div"); en.className = "en-line";
-        en.innerHTML = renderPlainSegments(line.segments);
+        const rawSegs = (line.segments || []).slice();
         const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
+        const firstBlank = line.blankId;
+
+        if (firstBlank === "gift" && rawSegs.length && /\ba$/i.test(rawSegs[rawSegs.length - 1].text.trim())) {
+          rawSegs[rawSegs.length - 1] = { text: rawSegs[rawSegs.length - 1].text.replace(/\s*\ba$/i, "") };
+        }
+        en.innerHTML = renderPlainSegments(rawSegs);
+
         [line.blankId, line.blankId2].filter(Boolean).forEach((blankId, idx) => {
+          if (blankId === "gift" && rawSegs.length && !/\b(a|an)$/i.test(rawSegs[rawSegs.length - 1].text.trim())) {
+            const formatted = formatNounPhrase(state.answers[blankId] || "", true);
+            const art = formatted.split(" ")[0];
+            if (art === "a" || art === "an") {
+              const artSpan = document.createElement("span");
+              artSpan.textContent = art;
+              en.appendChild(artSpan);
+            }
+          }
           const btn = document.createElement("button"); btn.type = "button";
           btn.className = "blank-btn" + (state.activeBlank === blankId ? " selected" : "");
           const rawVal = state.answers[blankId] || "?";
-          btn.textContent = blankId === "question" ? ensureQuestionMark(rawVal, true) : rawVal;
+          if (blankId === "question") btn.textContent = ensureQuestionMark(rawVal, true);
+          else if (blankId === "gift") btn.textContent = formatNounPhrase(rawVal, false);
+          else btn.textContent = rawVal;
           btn.onclick = () => { state.activeBlank = blankId; renderLetterLines(); renderPicker(); updateC2EPrompt(); };
           en.appendChild(btn);
           if (idx === 0 && line.afterSegments) {
@@ -1362,8 +1432,7 @@
 
     function renderPicker() {
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
-      const grid = document.getElementById("pickerGrid");
-      const title = document.getElementById("pickerTitle");
+      const grid = document.getElementById("pickerGrid"); const title = document.getElementById("pickerTitle");
       grid.innerHTML = "";
       if (!state.activeBlank) return;
       const opts = (gradeData.options && gradeData.options[state.activeBlank]) || [];
@@ -1410,17 +1479,35 @@
     function buildStudentPairs() {
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
       const pairs = gradeData.lines.map(line => {
-        const parts = [];
-        (line.segments || []).forEach(s => parts.push(s.text));
-        if (line.blankId) parts.push(state.answers[line.blankId] || "___");
+        const segs = (line.segments || []).map(s => s.text);
+        const firstBlank = line.blankId;
+        const val1 = firstBlank ? (state.answers[firstBlank] || "___") : "";
+        const val2 = line.blankId2 ? (state.answers[line.blankId2] || "___") : "";
+        const isQLine = firstBlank === "question" || (line.zh || "").includes("？");
+
+        if (firstBlank === "gift" && segs.length && /\ba$/i.test(segs[segs.length - 1].trim())) {
+          segs[segs.length - 1] = segs[segs.length - 1].replace(/\s*\ba$/i, "");
+        }
+
+        const parts = [...segs];
+        if (firstBlank) {
+          parts.push(firstBlank === "gift" ? formatNounPhrase(val1, true) : val1);
+        }
         (line.afterSegments || []).forEach(s => parts.push(s.text));
-        if (line.blankId2) parts.push(state.answers[line.blankId2] || "___");
-        const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
-        const en = ensureQuestionMark(parts.join(" ").replace(/\s+([.,!?])/g, "$1"), isQLine);
+        if (line.blankId2) {
+          parts.push(line.blankId2 === "familyGift" ? formatNounPhrase(val2, true) : val2);
+        }
+
+        let en = parts.join(" ").replace(/\s+([.,!?])/g, "$1");
+        if (firstBlank === "wish") {
+          en = `My wish is ${formatNounPhrase(val1, true)}.`;
+        }
+        en = ensureQuestionMark(en, isQLine);
+
         let zh = line.zh || "";
-        if (line.blankId) zh = zh.replace("……", getOptionZh(line.blankId, state.answers[line.blankId]));
-        if (line.blankId2) zh = zh.replace("……", getOptionZh(line.blankId2, state.answers[line.blankId2]));
-        if (line.blankId === "question") zh = ensureQuestionMark(`我想問：${getOptionZh("question", state.answers.question)}`, true);
+        if (firstBlank) zh = zh.replace("……", getOptionZh(firstBlank, val1));
+        if (line.blankId2) zh = zh.replace("……", getOptionZh(line.blankId2, val2));
+        if (firstBlank === "question") zh = ensureQuestionMark(`我想問：${getOptionZh("question", state.answers.question)}`, true);
         else if (isQLine && !zh.endsWith("？")) zh = `${zh}？`;
         return { en, zh };
       });
@@ -1435,14 +1522,17 @@
         { en: `Ho ho ho! Thank you for your letter from Long-An Elementary School.`, zh: `呵呵呵！謝謝你從龍安國小寄來的信。` }
       ];
       if (state.gradeGroup === "low") {
-        pairs.push({ en: `You are ${a.age || "seven"} years old, love ${a.like || "snow"}, and want a ${a.gift || "teddy bear"}.`, zh: `你今年${getOptionZh("age", a.age)}，喜歡${getOptionZh("like", a.like)}，還想要${getOptionZh("gift", a.gift)}。` });
-        pairs.push({ en: `The elves are crafting a special ${a.gift || "gift"} for you!`, zh: `精靈們正在為你準備特別的${getOptionZh("gift", a.gift)}！` });
+        const giftPhrase = formatNounPhrase(a.gift || "teddy bear", true);
+        pairs.push({ en: `You are ${a.age || "seven"} years old, love ${a.like || "snow"}, and want ${giftPhrase}.`, zh: `你今年${getOptionZh("age", a.age)}，喜歡${getOptionZh("like", a.like)}，還想要${getOptionZh("gift", a.gift)}。` });
+        pairs.push({ en: `The elves are crafting ${formatNounPhrase(a.gift || "gift", true)} for you!`, zh: `精靈們正在為你準備特別的${getOptionZh("gift", a.gift)}！` });
       } else if (state.gradeGroup === "mid") {
+        const giftPhrase = formatNounPhrase(a.gift || "book", true);
+        const famGiftPhrase = formatNounPhrase(a.familyGift || "scarf", true);
         pairs.push({ en: `Being a ${a.trait || "good"} kid is the best gift of all!`, zh: `當一個${getOptionZh("trait", a.trait)}的孩子就是最棒的禮物！` });
-        pairs.push({ en: `I will bring you a ${a.gift || "book"} and a ${a.familyGift || "scarf"} for your ${a.family || "mom"}.`, zh: `我會帶${getOptionZh("gift", a.gift)}給你，也會帶${getOptionZh("familyGift", a.familyGift)}給你的${getOptionZh("family", a.family)}。` });
+        pairs.push({ en: `I will bring you ${giftPhrase} and ${famGiftPhrase} for your ${a.family || "mom"}.`, zh: `我會帶${getOptionZh("gift", a.gift)}給你，也會帶${getOptionZh("familyGift", a.familyGift)}給你的${getOptionZh("family", a.family)}。` });
       } else {
         pairs.push({ en: `Working hard on ${a.effort || "learning English"} shows how strong your spirit is!`, zh: `你今年努力${getOptionZh("effort", a.effort)}，展現了很棒的毅力！` });
-        pairs.push({ en: `I hope your wish for ${a.wish || "good health for my family"} comes true soon.`, zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。` });
+        pairs.push({ en: `I hope your wish for ${formatNounPhrase(a.wish || "good health for my family", true)} comes true soon.`, zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。` });
       }
       const q = (a.question || "").toLowerCase();
       let qReplyEn = "Keep asking great questions and stay curious!";
@@ -1472,10 +1562,7 @@
       }).join("");
     }
 
-    function renderReplyBilingual() {
-      renderBilingualList("finalStudentBilingual", state.studentPairs);
-      renderBilingualList("finalSantaBilingual", state.santaPairs);
-    }
+    function renderReplyBilingual() { renderBilingualList("finalStudentBilingual", state.studentPairs); renderBilingualList("finalSantaBilingual", state.santaPairs); }
 
     function speakText(text, options = {}) {
       if (!("speechSynthesis" in window)) return;
@@ -1487,10 +1574,7 @@
     }
 
     function speakLetter() { speakText(state.studentLetterPlain || buildStudentPairs().map(p => p.en).join(" "), { pitch: 1.0, rate: 0.92 }); }
-    function speakSantaReply() {
-      const cfg = getSantaVoiceConfig();
-      speakText(state.santaReplyPlain || buildSantaDynamicPairs().map(p => p.en).join(" "), { voice: cfg.voice, lang: cfg.lang, pitch: cfg.pitch, rate: cfg.rate });
-    }
+    function speakSantaReply() { const cfg = getSantaVoiceConfig(); speakText(state.santaReplyPlain || buildSantaDynamicPairs().map(p => p.en).join(" "), { voice: cfg.voice, lang: cfg.lang, pitch: cfg.pitch, rate: cfg.rate }); }
 
     function listenStudent() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1529,19 +1613,13 @@
     }
 
     async function captureDualImage() {
-      const area = document.getElementById("captureArea");
-      const snowLayer = document.getElementById("snowLayer");
-      const treeLayer = document.getElementById("treeLayer");
+      const area = document.getElementById("captureArea"); const snowLayer = document.getElementById("snowLayer"); const treeLayer = document.getElementById("treeLayer");
       const prevC2E = c2eChallenge, prevMask = replyMaskEnglish;
-      const prevSnowHidden = snowLayer.classList.contains("hidden");
-      const prevTreeHidden = treeLayer.classList.contains("hidden");
-      const prevWidth = area.style.width;
-      const prevCols = area.style.gridTemplateColumns;
-
+      const prevSnowHidden = snowLayer.classList.contains("hidden"); const prevTreeHidden = treeLayer.classList.contains("hidden");
+      const prevWidth = area.style.width; const prevCols = area.style.gridTemplateColumns;
       c2eChallenge = false; replyMaskEnglish = false;
       snowLayer.classList.add("hidden"); treeLayer.classList.add("hidden");
-      area.style.width = "1160px";
-      area.style.gridTemplateColumns = "1fr 1fr";
+      area.style.width = "1160px"; area.style.gridTemplateColumns = "1fr 1fr";
       syncC2EControls(); renderReplyBilingual();
       await syncAllCardThemes();
       await Promise.all([waitImgReady(document.getElementById("finalStudentBgImg")), waitImgReady(document.getElementById("finalSantaBgImg"))]);
@@ -1551,10 +1629,8 @@
         return canvas.toDataURL("image/png");
       } finally {
         area.classList.remove("is-capturing");
-        area.style.width = prevWidth;
-        area.style.gridTemplateColumns = prevCols;
-        snowLayer.classList.toggle("hidden", prevSnowHidden);
-        treeLayer.classList.toggle("hidden", prevTreeHidden);
+        area.style.width = prevWidth; area.style.gridTemplateColumns = prevCols;
+        snowLayer.classList.toggle("hidden", prevSnowHidden); treeLayer.classList.toggle("hidden", prevTreeHidden);
         c2eChallenge = prevC2E; replyMaskEnglish = prevMask;
         syncC2EControls(); renderReplyBilingual();
       }
