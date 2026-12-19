@@ -538,7 +538,6 @@
       display: block;
     }
 
-    /* 橫式檢視：單張寬幅置中 */
     .gallery-stage[data-layout="landscape"] .gallery-frame {
       display: flex;
       justify-content: center;
@@ -552,14 +551,12 @@
       max-height: 70vh;
     }
 
-    /* 直式檢視：單欄堆疊 */
     .gallery-stage[data-layout="portrait"] .gallery-frame {
       display: grid;
       grid-template-columns: 1fr;
       gap: 14px;
     }
 
-    /* 自動模式：電腦/大螢幕橫式預設橫向單組，手機/平板直式預設直式 */
     @media (min-width: 900px) and (orientation: landscape) {
       .gallery-stage[data-layout="auto"] .gallery-frame {
         display: flex;
@@ -665,7 +662,7 @@
     </div>
 
     <div class="rotate-tip" id="rotateTip">
-      📱 目前為直式畫面：寫信與回信都會自動上下排好；若想看左右雙信對照，可轉成橫向。
+      📱 目前為直式畫面：寫信與回信都會自動上下排好；送出時會自動合成橫式雙信截圖。
     </div>
 
     <section id="homeView">
@@ -1613,26 +1610,80 @@
     }
 
     async function captureDualImage() {
-      const area = document.getElementById("captureArea"); const snowLayer = document.getElementById("snowLayer"); const treeLayer = document.getElementById("treeLayer");
-      const prevC2E = c2eChallenge, prevMask = replyMaskEnglish;
-      const prevSnowHidden = snowLayer.classList.contains("hidden"); const prevTreeHidden = treeLayer.classList.contains("hidden");
-      const prevWidth = area.style.width; const prevCols = area.style.gridTemplateColumns;
-      c2eChallenge = false; replyMaskEnglish = false;
-      snowLayer.classList.add("hidden"); treeLayer.classList.add("hidden");
-      area.style.width = "1160px"; area.style.gridTemplateColumns = "1fr 1fr";
-      syncC2EControls(); renderReplyBilingual();
+      const area = document.getElementById("captureArea");
+      const snowLayer = document.getElementById("snowLayer");
+      const treeLayer = document.getElementById("treeLayer");
+      const prevC2E = c2eChallenge;
+      const prevMask = replyMaskEnglish;
+      const prevSnowHidden = snowLayer.classList.contains("hidden");
+      const prevTreeHidden = treeLayer.classList.contains("hidden");
+
+      c2eChallenge = false;
+      replyMaskEnglish = false;
+      snowLayer.classList.add("hidden");
+      treeLayer.classList.add("hidden");
+      syncC2EControls();
+      renderReplyBilingual();
       await syncAllCardThemes();
-      await Promise.all([waitImgReady(document.getElementById("finalStudentBgImg")), waitImgReady(document.getElementById("finalSantaBgImg"))]);
-      area.classList.add("is-capturing"); await nextFrame();
+
+      const stage = document.createElement("div");
+      stage.style.cssText = [
+        "position:fixed",
+        "left:-99999px",
+        "top:0",
+        "width:1160px",
+        "padding:16px",
+        "background:#fdf8ee",
+        "z-index:-1",
+        "pointer-events:none"
+      ].join(";");
+
+      const clone = area.cloneNode(true);
+      clone.classList.add("is-capturing");
+      clone.style.cssText = [
+        "display:grid",
+        "grid-template-columns:1fr 1fr",
+        "gap:16px",
+        "width:1128px",
+        "padding:12px",
+        "background:#fdf8ee",
+        "border-radius:20px"
+      ].join(";");
+
+      const cloneImgs = Array.from(clone.querySelectorAll("img.card-bg-img"));
+      const origImgs = Array.from(area.querySelectorAll("img.card-bg-img"));
+      cloneImgs.forEach((img, idx) => {
+        const src = origImgs[idx]?.getAttribute("src");
+        if (src) {
+          img.setAttribute("src", src);
+          img.parentElement?.classList.add("has-bg-image");
+        }
+      });
+
+      stage.appendChild(clone);
+      document.body.appendChild(stage);
+
+      await Promise.all(cloneImgs.map(waitImgReady));
+      await nextFrame();
+
       try {
-        const canvas = await html2canvas(area, { scale: 1.35, backgroundColor: "#fdf8ee", useCORS: false, allowTaint: true });
+        const canvas = await html2canvas(clone, {
+          scale: 1.35,
+          backgroundColor: "#fdf8ee",
+          width: 1128,
+          windowWidth: 1280,
+          useCORS: false,
+          allowTaint: true
+        });
         return canvas.toDataURL("image/png");
       } finally {
-        area.classList.remove("is-capturing");
-        area.style.width = prevWidth; area.style.gridTemplateColumns = prevCols;
-        snowLayer.classList.toggle("hidden", prevSnowHidden); treeLayer.classList.toggle("hidden", prevTreeHidden);
-        c2eChallenge = prevC2E; replyMaskEnglish = prevMask;
-        syncC2EControls(); renderReplyBilingual();
+        stage.remove();
+        snowLayer.classList.toggle("hidden", prevSnowHidden);
+        treeLayer.classList.toggle("hidden", prevTreeHidden);
+        c2eChallenge = prevC2E;
+        replyMaskEnglish = prevMask;
+        syncC2EControls();
+        renderReplyBilingual();
       }
     }
 
