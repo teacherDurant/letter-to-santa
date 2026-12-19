@@ -828,7 +828,7 @@
       six: "六歲", seven: "七歲", eight: "八歲", nine: "九歲",
       snow: "雪", dogs: "小狗", cats: "小貓", apples: "蘋果", cookies: "餅乾", fish: "小魚", stars: "星星", music: "音樂",
       "teddy bear": "泰迪熊", robot: "機器人", ball: "球", train: "火車", "coloring book": "著色本", "toy rocket": "玩具火箭", puzzle: "拼圖", doll: "玩偶",
-      "remote control parrot": "鸚鵡機器人", "treehouse&water slide": "樹屋滑水道", "shoes on springs": "飛天彈跳鞋", "detective's briefcase": "小小偵探玩具組", "bedroom-tidying robot": "愛打掃的機器人",
+      "remote control parrot": "鸚鵡機器人", "treehouse & water slide": "樹屋滑水道", "shoes on springs": "飛天彈跳鞋", "detective's briefcase": "小小偵探玩具組", "bedroom-tidying robot": "愛打掃的機器人",
       good: "乖巧", helpful: "樂於助人", kind: "善良", polite: "有禮貌", curious: "愛探險", brave: "勇敢",
       bike: "腳踏車", book: "故事書", "board game": "桌遊", watch: "手錶", telescope: "望遠鏡", "roller skates": "直排輪",
       mom: "媽媽", dad: "爸爸", brother: "哥哥/弟弟", sister: "姊姊/妹妹", grandma: "奶奶/阿嬤", grandpa: "爺爺/阿公",
@@ -880,7 +880,7 @@
             gift: [
               { value: "teddy bear", label: "🧸 teddy bear", zh: "泰迪熊" },
               { value: "remote control parrot", label: "🦜 remote control parrot", zh: "鸚鵡機器人" },
-              { value: "treehouse&water slide", label: "🛝 treehouse&water slide", zh: "樹屋滑水道" },
+              { value: "treehouse & water slide", label: "🛝 treehouse & water slide", zh: "樹屋滑水道" },
               { value: "shoes on springs", label: "👟 shoes on springs", zh: "飛天彈跳鞋" },
               { value: "detective's briefcase", label: "🕵️ detective's briefcase", zh: "小小偵探玩具組" },
               { value: "bedroom-tidying robot", label: "🧹 bedroom-tidying robot", zh: "愛打掃的機器人" }
@@ -936,6 +936,14 @@
       if (/[?？]$/.test(t)) return t.replace(/？$/, "?");
       if (isQuestionLine || isQuestionText(t)) return t.replace(/[.。!！]+$/, "") + "?";
       return t;
+    }
+
+    function isGiftSlot(blankId) {
+      return blankId === "gift" || blankId === "familyGift";
+    }
+
+    function stripTrailingArticleText(text) {
+      return String(text || "").replace(/\s+\b(a|an)\s*$/i, "").replace(/^\s*\b(a|an)\b\s*/i, "");
     }
 
     function startsWithVowelSound(phrase) {
@@ -1386,40 +1394,57 @@
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
       const container = document.getElementById("letterLines");
       container.innerHTML = "";
+
       gradeData.lines.forEach(line => {
         const row = document.createElement("div"); row.className = "line-row";
         const en = document.createElement("div"); en.className = "en-line";
-        const rawSegs = (line.segments || []).slice();
-        const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
-        const firstBlank = line.blankId;
 
-        if (firstBlank === "gift" && rawSegs.length && /\ba$/i.test(rawSegs[rawSegs.length - 1].text.trim())) {
-          rawSegs[rawSegs.length - 1] = { text: rawSegs[rawSegs.length - 1].text.replace(/\s*\ba$/i, "") };
+        const rawSegs = (line.segments || []).map(s => ({ text: s.text }));
+        const rawAfter = (line.afterSegments || []).map(s => ({ text: s.text }));
+        const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
+
+        if (isGiftSlot(line.blankId) && rawSegs.length) {
+          rawSegs[rawSegs.length - 1].text = stripTrailingArticleText(rawSegs[rawSegs.length - 1].text);
         }
+        if (isGiftSlot(line.blankId2) && rawAfter.length) {
+          rawAfter[rawAfter.length - 1].text = stripTrailingArticleText(rawAfter[rawAfter.length - 1].text);
+        }
+
         en.innerHTML = renderPlainSegments(rawSegs);
 
-        [line.blankId, line.blankId2].filter(Boolean).forEach((blankId, idx) => {
-          if (blankId === "gift" && rawSegs.length && !/\b(a|an)$/i.test(rawSegs[rawSegs.length - 1].text.trim())) {
-            const formatted = formatNounPhrase(state.answers[blankId] || "", true);
-            const art = formatted.split(" ")[0];
-            if (art === "a" || art === "an") {
+        const slots = [
+          { id: line.blankId, insertAfter: true },
+          { id: line.blankId2, insertAfter: false }
+        ].filter(s => Boolean(s.id));
+
+        slots.forEach(slot => {
+          const blankId = slot.id;
+          const rawVal = state.answers[blankId] || "?";
+
+          if (isGiftSlot(blankId)) {
+            const formatted = formatNounPhrase(rawVal, true);
+            const parts = formatted.split(" ");
+            if (parts[0] === "a" || parts[0] === "an") {
               const artSpan = document.createElement("span");
-              artSpan.textContent = art;
+              artSpan.textContent = parts[0];
               en.appendChild(artSpan);
             }
           }
+
           const btn = document.createElement("button"); btn.type = "button";
           btn.className = "blank-btn" + (state.activeBlank === blankId ? " selected" : "");
-          const rawVal = state.answers[blankId] || "?";
           if (blankId === "question") btn.textContent = ensureQuestionMark(rawVal, true);
-          else if (blankId === "gift") btn.textContent = formatNounPhrase(rawVal, false);
+          else if (isGiftSlot(blankId)) btn.textContent = formatNounPhrase(rawVal, false);
           else btn.textContent = rawVal;
+
           btn.onclick = () => { state.activeBlank = blankId; renderLetterLines(); renderPicker(); updateC2EPrompt(); };
           en.appendChild(btn);
-          if (idx === 0 && line.afterSegments) {
-            const after = document.createElement("span"); after.innerHTML = renderPlainSegments(line.afterSegments); en.appendChild(after);
+
+          if (slot.insertAfter && rawAfter.length) {
+            const after = document.createElement("span"); after.innerHTML = renderPlainSegments(rawAfter); en.appendChild(after);
           }
         });
+
         const zh = document.createElement("div");
         zh.className = "zh-line" + (showZh && line.zh ? "" : " hidden");
         zh.textContent = isQLine && !(line.zh || "").endsWith("？") ? `${line.zh || ""}？` : (line.zh || "");
@@ -1477,25 +1502,30 @@
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
       const pairs = gradeData.lines.map(line => {
         const segs = (line.segments || []).map(s => s.text);
+        const afterSegs = (line.afterSegments || []).map(s => s.text);
         const firstBlank = line.blankId;
+        const secondBlank = line.blankId2;
         const val1 = firstBlank ? (state.answers[firstBlank] || "___") : "";
-        const val2 = line.blankId2 ? (state.answers[line.blankId2] || "___") : "";
+        const val2 = secondBlank ? (state.answers[secondBlank] || "___") : "";
         const isQLine = firstBlank === "question" || (line.zh || "").includes("？");
 
-        if (firstBlank === "gift" && segs.length && /\ba$/i.test(segs[segs.length - 1].trim())) {
-          segs[segs.length - 1] = segs[segs.length - 1].replace(/\s*\ba$/i, "");
+        if (isGiftSlot(firstBlank) && segs.length) {
+          segs[segs.length - 1] = stripTrailingArticleText(segs[segs.length - 1]);
+        }
+        if (isGiftSlot(secondBlank) && afterSegs.length) {
+          afterSegs[afterSegs.length - 1] = stripTrailingArticleText(afterSegs[afterSegs.length - 1]);
         }
 
         const parts = [...segs];
         if (firstBlank) {
-          parts.push(firstBlank === "gift" ? formatNounPhrase(val1, true) : val1);
+          parts.push(isGiftSlot(firstBlank) ? formatNounPhrase(val1, true) : val1);
         }
-        (line.afterSegments || []).forEach(s => parts.push(s.text));
-        if (line.blankId2) {
-          parts.push(line.blankId2 === "familyGift" ? formatNounPhrase(val2, true) : val2);
+        parts.push(...afterSegs);
+        if (secondBlank) {
+          parts.push(isGiftSlot(secondBlank) ? formatNounPhrase(val2, true) : val2);
         }
 
-        let en = parts.join(" ").replace(/\s+([.,!?])/g, "$1");
+        let en = parts.join(" ").replace(/\s+([.,!?])/g, "$1").replace(/\s+/g, " ").trim();
         if (firstBlank === "wish") {
           en = `My wish is ${formatNounPhrase(val1, true)}.`;
         }
@@ -1503,7 +1533,7 @@
 
         let zh = line.zh || "";
         if (firstBlank) zh = zh.replace("……", getOptionZh(firstBlank, val1));
-        if (line.blankId2) zh = zh.replace("……", getOptionZh(line.blankId2, val2));
+        if (secondBlank) zh = zh.replace("……", getOptionZh(secondBlank, val2));
         if (firstBlank === "question") zh = ensureQuestionMark(`我想問：${getOptionZh("question", state.answers.question)}`, true);
         else if (isQLine && !zh.endsWith("？")) zh = `${zh}？`;
         return { en, zh };
@@ -1610,80 +1640,36 @@
     }
 
     async function captureDualImage() {
-      const area = document.getElementById("captureArea");
-      const snowLayer = document.getElementById("snowLayer");
-      const treeLayer = document.getElementById("treeLayer");
-      const prevC2E = c2eChallenge;
-      const prevMask = replyMaskEnglish;
-      const prevSnowHidden = snowLayer.classList.contains("hidden");
-      const prevTreeHidden = treeLayer.classList.contains("hidden");
-
-      c2eChallenge = false;
-      replyMaskEnglish = false;
-      snowLayer.classList.add("hidden");
-      treeLayer.classList.add("hidden");
-      syncC2EControls();
-      renderReplyBilingual();
-      await syncAllCardThemes();
+      const area = document.getElementById("captureArea"); const snowLayer = document.getElementById("snowLayer"); const treeLayer = document.getElementById("treeLayer");
+      const prevC2E = c2eChallenge; const prevMask = replyMaskEnglish;
+      const prevSnowHidden = snowLayer.classList.contains("hidden"); const prevTreeHidden = treeLayer.classList.contains("hidden");
+      c2eChallenge = false; replyMaskEnglish = false;
+      snowLayer.classList.add("hidden"); treeLayer.classList.add("hidden");
+      syncC2EControls(); renderReplyBilingual(); await syncAllCardThemes();
 
       const stage = document.createElement("div");
-      stage.style.cssText = [
-        "position:fixed",
-        "left:-99999px",
-        "top:0",
-        "width:1160px",
-        "padding:16px",
-        "background:#fdf8ee",
-        "z-index:-1",
-        "pointer-events:none"
-      ].join(";");
-
+      stage.style.cssText = ["position:fixed","left:-99999px","top:0","width:1160px","padding:16px","background:#fdf8ee","z-index:-1","pointer-events:none"].join(";");
       const clone = area.cloneNode(true);
       clone.classList.add("is-capturing");
-      clone.style.cssText = [
-        "display:grid",
-        "grid-template-columns:1fr 1fr",
-        "gap:16px",
-        "width:1128px",
-        "padding:12px",
-        "background:#fdf8ee",
-        "border-radius:20px"
-      ].join(";");
+      clone.style.cssText = ["display:grid","grid-template-columns:1fr 1fr","gap:16px","width:1128px","padding:12px","background:#fdf8ee","border-radius:20px"].join(";");
 
       const cloneImgs = Array.from(clone.querySelectorAll("img.card-bg-img"));
       const origImgs = Array.from(area.querySelectorAll("img.card-bg-img"));
       cloneImgs.forEach((img, idx) => {
         const src = origImgs[idx]?.getAttribute("src");
-        if (src) {
-          img.setAttribute("src", src);
-          img.parentElement?.classList.add("has-bg-image");
-        }
+        if (src) { img.setAttribute("src", src); img.parentElement?.classList.add("has-bg-image"); }
       });
 
-      stage.appendChild(clone);
-      document.body.appendChild(stage);
-
-      await Promise.all(cloneImgs.map(waitImgReady));
-      await nextFrame();
-
+      stage.appendChild(clone); document.body.appendChild(stage);
+      await Promise.all(cloneImgs.map(waitImgReady)); await nextFrame();
       try {
-        const canvas = await html2canvas(clone, {
-          scale: 1.35,
-          backgroundColor: "#fdf8ee",
-          width: 1128,
-          windowWidth: 1280,
-          useCORS: false,
-          allowTaint: true
-        });
+        const canvas = await html2canvas(clone, { scale: 1.35, backgroundColor: "#fdf8ee", width: 1128, windowWidth: 1280, useCORS: false, allowTaint: true });
         return canvas.toDataURL("image/png");
       } finally {
         stage.remove();
-        snowLayer.classList.toggle("hidden", prevSnowHidden);
-        treeLayer.classList.toggle("hidden", prevTreeHidden);
-        c2eChallenge = prevC2E;
-        replyMaskEnglish = prevMask;
-        syncC2EControls();
-        renderReplyBilingual();
+        snowLayer.classList.toggle("hidden", prevSnowHidden); treeLayer.classList.toggle("hidden", prevTreeHidden);
+        c2eChallenge = prevC2E; replyMaskEnglish = prevMask;
+        syncC2EControls(); renderReplyBilingual();
       }
     }
 
