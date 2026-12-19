@@ -828,7 +828,8 @@
       six: "六歲", seven: "七歲", eight: "八歲", nine: "九歲",
       snow: "雪", dogs: "小狗", cats: "小貓", apples: "蘋果", cookies: "餅乾", fish: "小魚", stars: "星星", music: "音樂",
       "teddy bear": "泰迪熊", robot: "機器人", ball: "球", train: "火車", "coloring book": "著色本", "toy rocket": "玩具火箭", puzzle: "拼圖", doll: "玩偶",
-      "remote control parrot": "鸚鵡機器人", "treehouse & water slide": "樹屋滑水道", "shoes on springs": "飛天彈跳鞋", "detective's briefcase": "小小偵探玩具組", "bedroom-tidying robot": "愛打掃的機器人",
+      "remote control parrot": "鸚鵡機器人", "treehouse & water slide": "樹屋滑水道", "treehouse&water slide": "樹屋滑水道",
+      "shoes on springs": "飛天彈跳鞋", "detective's briefcase": "小小偵探玩具組", "bedroom-tidying robot": "愛打掃的機器人",
       good: "乖巧", helpful: "樂於助人", kind: "善良", polite: "有禮貌", curious: "愛探險", brave: "勇敢",
       bike: "腳踏車", book: "故事書", "board game": "桌遊", watch: "手錶", telescope: "望遠鏡", "roller skates": "直排輪",
       mom: "媽媽", dad: "爸爸", brother: "哥哥/弟弟", sister: "姊姊/妹妹", grandma: "奶奶/阿嬤", grandpa: "爺爺/阿公",
@@ -845,6 +846,10 @@
 
     const UNCOUNTABLE_PHRASES = new Set([
       "snow", "music", "good health for my family", "peace around the world", "more time to travel"
+    ]);
+
+    const PAIR_OF_ITEMS = new Set([
+      "shoes on springs", "roller skates", "glasses", "gloves", "boots", "socks"
     ]);
 
     const FALLBACK_DATA = {
@@ -958,7 +963,7 @@
       const p = String(phrase || "").trim().toLowerCase();
       if (!p) return false;
       if (PLURAL_PHRASES.has(p) || UNCOUNTABLE_PHRASES.has(p)) return true;
-      if (/^(a |an |the |some |my |your |two |three |four |five |six |seven |eight |nine |ten )/.test(p)) return true;
+      if (/^(a |an |the |some |my |your |two |three |four |five |six |seven |eight |nine |ten |pair of |a pair of )/.test(p)) return true;
       const firstWord = p.split(/\s+/)[0];
       if (firstWord.endsWith("s") && !firstWord.endsWith("ss") && !firstWord.endsWith("us") && !firstWord.endsWith("is")) {
         return true;
@@ -974,6 +979,16 @@
       if (!forceArticle || isPluralOrUncountable(raw)) return raw;
       const article = startsWithVowelSound(raw) ? "an" : "a";
       return `${article} ${raw}`;
+    }
+
+    function formatWishPhrase(phrase) {
+      const raw = String(phrase || "").trim();
+      if (!raw) return "";
+      const lower = raw.toLowerCase();
+      if (PAIR_OF_ITEMS.has(lower)) {
+        return `a pair of ${raw}`;
+      }
+      return formatNounPhrase(raw, true);
     }
 
     function initSnowEffect() {
@@ -1434,6 +1449,7 @@
           const btn = document.createElement("button"); btn.type = "button";
           btn.className = "blank-btn" + (state.activeBlank === blankId ? " selected" : "");
           if (blankId === "question") btn.textContent = ensureQuestionMark(rawVal, true);
+          else if (blankId === "wish") btn.textContent = formatWishPhrase(rawVal);
           else if (isGiftSlot(blankId)) btn.textContent = formatNounPhrase(rawVal, false);
           else btn.textContent = rawVal;
 
@@ -1491,7 +1507,9 @@
 
     function getOptionZh(blankId, value) {
       if (!value) return "……";
+      const normalized = String(value).replace(/\s*&\s*/g, " & ");
       if (VALUE_ZH_MAP[value]) return VALUE_ZH_MAP[value];
+      if (VALUE_ZH_MAP[normalized]) return VALUE_ZH_MAP[normalized];
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades.low;
       const opts = (gradeData.options && gradeData.options[blankId]) || [];
       const found = opts.find(o => o.value === value);
@@ -1527,7 +1545,7 @@
 
         let en = parts.join(" ").replace(/\s+([.,!?])/g, "$1").replace(/\s+/g, " ").trim();
         if (firstBlank === "wish") {
-          en = `My wish is ${formatNounPhrase(val1, true)}.`;
+          en = `My wish is ${formatWishPhrase(val1)}.`;
         }
         en = ensureQuestionMark(en, isQLine);
 
@@ -1559,7 +1577,7 @@
         pairs.push({ en: `I will bring you ${giftPhrase} and ${famGiftPhrase} for your ${a.family || "mom"}.`, zh: `我會帶${getOptionZh("gift", a.gift)}給你，也會帶${getOptionZh("familyGift", a.familyGift)}給你的${getOptionZh("family", a.family)}。` });
       } else {
         pairs.push({ en: `Working hard on ${a.effort || "learning English"} shows how strong your spirit is!`, zh: `你今年努力${getOptionZh("effort", a.effort)}，展現了很棒的毅力！` });
-        pairs.push({ en: `I hope your wish for ${formatNounPhrase(a.wish || "good health for my family", true)} comes true soon.`, zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。` });
+        pairs.push({ en: `I hope your wish for ${formatWishPhrase(a.wish || "good health for my family")} comes true soon.`, zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。` });
       }
       const q = (a.question || "").toLowerCase();
       let qReplyEn = "Keep asking great questions and stay curious!";
