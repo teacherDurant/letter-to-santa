@@ -39,6 +39,36 @@
       overflow-x: hidden;
     }
 
+    /* 卡片以外的背景聖誕樹裝飾層 */
+    .tree-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-tree {
+      position: absolute;
+      user-select: none;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+      opacity: 0.72;
+      animation: treeSway 6s ease-in-out infinite;
+    }
+
+    .bg-tree.tree-left-top { left: 1.5vw; top: 8vh; font-size: 64px; animation-delay: 0s; }
+    .bg-tree.tree-left-mid { left: 3vw; top: 44vh; font-size: 82px; opacity: 0.58; animation-delay: -1.8s; }
+    .bg-tree.tree-left-bot { left: 1vw; bottom: 3vh; font-size: 96px; opacity: 0.85; animation-delay: -3.2s; }
+    .bg-tree.tree-right-top { right: 1.5vw; top: 10vh; font-size: 70px; animation-delay: -1.1s; }
+    .bg-tree.tree-right-mid { right: 2.8vw; top: 48vh; font-size: 78px; opacity: 0.58; animation-delay: -2.7s; }
+    .bg-tree.tree-right-bot { right: 1.2vw; bottom: 3vh; font-size: 98px; opacity: 0.85; animation-delay: -4.1s; }
+
+    @keyframes treeSway {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2.5deg) scale(1.03); }
+    }
+
+    /* 卡片以外的背景雪花層 */
     .snow-layer {
       position: fixed;
       inset: 0;
@@ -124,7 +154,6 @@
 
     .pill-btn.active { background: var(--bg-green); color: #fff; }
 
-    /* 簡約左側音樂列 */
     .music-mini-bar {
       display: inline-flex;
       align-items: center;
@@ -147,11 +176,7 @@
       cursor: pointer;
     }
 
-    .music-mini-text {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--bg-green);
-    }
+    .music-mini-text { font-size: 13px; font-weight: 700; color: var(--bg-green); }
 
     .rotate-tip {
       display: none;
@@ -465,8 +490,84 @@
       border-radius: 20px;
     }
 
+    .gallery-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: #eef6f1;
+      border: 2px solid #9ec4ae;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .gallery-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .gallery-controls select {
+      border: 2px solid var(--bg-green);
+      border-radius: 10px;
+      padding: 7px 10px;
+      background: #fff;
+      color: var(--bg-green);
+      font-weight: 700;
+    }
+
+    .gallery-stage {
+      background: #184d36;
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .gallery-frame {
+      background: #fdf8ee;
+      border-radius: 16px;
+      padding: 10px;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-frame img {
+      max-width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .gallery-caption { margin-top: 12px; color: #fdf8ee; font-size: 16px; font-weight: 700; }
+
+    .gallery-thumbs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-top: 12px;
+      padding-bottom: 4px;
+    }
+
+    .gallery-thumb {
+      width: 96px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.72;
+    }
+
+    .gallery-thumb.active { border-color: var(--gold); opacity: 1; }
+
     .status-msg { margin-top: 14px; font-size: 15px; font-weight: 700; text-align: center; min-height: 24px; }
     .hidden { display: none !important; }
+
+    @media (max-width: 1180px) {
+      .tree-layer { display: none; }
+    }
 
     @media (max-width: 820px) {
       body { padding: 10px; }
@@ -491,6 +592,14 @@
   </style>
 </head>
 <body>
+  <div class="tree-layer" id="treeLayer" aria-hidden="true">
+    <span class="bg-tree tree-left-top">🎄</span>
+    <span class="bg-tree tree-left-mid">🌲</span>
+    <span class="bg-tree tree-left-bot">🎄</span>
+    <span class="bg-tree tree-right-top">🌲</span>
+    <span class="bg-tree tree-right-mid">🎄</span>
+    <span class="bg-tree tree-right-bot">🎄</span>
+  </div>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
 
   <div class="app-container">
@@ -509,6 +618,7 @@
         <button class="pill-btn active" id="snowBtn" onclick="toggleSnow()">❄️ 下雪特效</button>
         <button class="pill-btn active" id="zhBtn" onclick="toggleZh()">中翻譯</button>
         <button class="pill-btn" id="c2eBtn" onclick="toggleC2E()">中翻英挑戰</button>
+        <button class="pill-btn" id="galleryBtn" onclick="openGalleryView()">🖼️ 作品牆</button>
         <button class="pill-btn" onclick="goHome()">🏠 首頁</button>
       </div>
     </div>
@@ -542,7 +652,7 @@
       <div class="input-group email-row">
         <label for="emailPrefixInput">學校信箱帳號（寄送雙信截圖用）<span class="req-mark">*</span></label>
         <div class="email-input-wrap" id="emailWrap">
-          <input id="emailPrefixInput" type="text" placeholder="輸入帳號前綴，例: s112345" autocomplete="username" required>
+          <input id="emailPrefixInput" type="text" placeholder="輸入帳號前綴，例:laps+學號" autocomplete="username" required>
           <span class="email-domain-badge">@student.laps.tyc.edu.tw</span>
         </div>
       </div>
@@ -629,6 +739,41 @@
       </div>
     </section>
 
+    <section id="galleryView" class="hidden">
+      <div class="gallery-toolbar">
+        <div class="gallery-controls">
+          <button class="music-mini-btn" type="button" id="galleryMusicBtn" onclick="toggleBgm()">▶️ 播放音樂</button>
+          <span class="music-mini-text" id="galleryMusicText">聖誕音樂</span>
+          <select id="galleryGradeFilter" onchange="loadGalleryPhotos()">
+            <option value="all">全部年級</option>
+            <option value="低年級">低年級</option>
+            <option value="中年級">中年級</option>
+            <option value="高年級">高年級</option>
+          </select>
+          <select id="galleryInterval" onchange="restartGalleryTimer()">
+            <option value="4000">4 秒</option>
+            <option value="6000" selected>6 秒</option>
+            <option value="10000">10 秒</option>
+          </select>
+        </div>
+        <div class="gallery-controls">
+          <button class="pill-btn" type="button" onclick="prevGallerySlide()">⬅ 上一張</button>
+          <button class="pill-btn active" type="button" id="galleryPlayBtn" onclick="toggleGalleryPlay()">⏸ 暫停輪播</button>
+          <button class="pill-btn" type="button" onclick="nextGallerySlide()">下一張 ➡</button>
+          <button class="pill-btn" type="button" onclick="loadGalleryPhotos()">🔄 重整</button>
+          <button class="pill-btn" type="button" onclick="toggleGalleryFullscreen()">⛶ 全螢幕</button>
+        </div>
+      </div>
+
+      <div class="gallery-stage" id="galleryStage">
+        <div class="gallery-frame">
+          <img id="galleryMainImg" alt="雲端作品輪播">
+        </div>
+        <div class="gallery-caption" id="galleryCaption">正在載入雲端硬碟照片...</div>
+        <div class="gallery-thumbs" id="galleryThumbs"></div>
+      </div>
+    </section>
+
     <div class="status-msg" id="statusMsg"></div>
   </div>
 
@@ -707,6 +852,11 @@
     let audioCtx = null;
     const imageCache = new Map();
 
+    let galleryItems = [];
+    let galleryIndex = 0;
+    let galleryPlaying = true;
+    let galleryTimer = null;
+
     const state = {
       studentClass: "",
       studentSeat: "",
@@ -733,9 +883,7 @@
       const t = (text || "").trim();
       if (!t) return "";
       if (/[?？]$/.test(t)) return t.replace(/？$/, "?");
-      if (isQuestionLine || isQuestionText(t)) {
-        return t.replace(/[.。!！]+$/, "") + "?";
-      }
+      if (isQuestionLine || isQuestionText(t)) return t.replace(/[.。!！]+$/, "") + "?";
       return t;
     }
 
@@ -760,38 +908,39 @@
     function toggleSnow() {
       showSnow = !showSnow;
       document.getElementById("snowLayer").classList.toggle("hidden", !showSnow);
+      document.getElementById("treeLayer").classList.toggle("hidden", !showSnow);
       document.getElementById("snowBtn").classList.toggle("active", showSnow);
+    }
+
+    function syncBgmUi(btnLabel, infoLabel) {
+      const homeBtn = document.getElementById("musicBtn");
+      const homeInfo = document.getElementById("musicStatusText");
+      const galBtn = document.getElementById("galleryMusicBtn");
+      const galInfo = document.getElementById("galleryMusicText");
+      if (homeBtn) homeBtn.textContent = btnLabel;
+      if (homeInfo) homeInfo.textContent = infoLabel;
+      if (galBtn) galBtn.textContent = btnLabel;
+      if (galInfo) galInfo.textContent = infoLabel;
     }
 
     function initBgmControls() {
       const audio = document.getElementById("bgmAudio");
-      const btn = document.getElementById("musicBtn");
-      const info = document.getElementById("musicStatusText");
       audio.volume = 0.35;
-
-      audio.addEventListener("error", () => {
-        btn.textContent = "⚠️ 音檔遺失";
-        info.textContent = "無音檔";
-      });
+      audio.addEventListener("play", () => syncBgmUi("⏸️ 暫停音樂", "播放中"));
+      audio.addEventListener("pause", () => syncBgmUi("▶️ 播放音樂", "已暫停"));
+      audio.addEventListener("error", () => syncBgmUi("⚠️ 音檔遺失", "無音檔"));
     }
 
     async function toggleBgm() {
       const audio = document.getElementById("bgmAudio");
-      const btn = document.getElementById("musicBtn");
-      const info = document.getElementById("musicStatusText");
       if (!audio.paused) {
         audio.pause();
-        btn.textContent = "▶️ 播放音樂";
-        info.textContent = "已暫停";
         return;
       }
       try {
         await audio.play();
-        btn.textContent = "⏸️ 暫停音樂";
-        info.textContent = "播放中";
       } catch (_) {
-        btn.textContent = "▶️ 播放音樂";
-        info.textContent = "無法播放";
+        syncBgmUi("▶️ 播放音樂", "無法播放");
       }
     }
 
@@ -818,12 +967,8 @@
     function getSantaVoiceConfig() {
       const mode = VOICE_MODES[santaVoiceIndex % VOICE_MODES.length];
       const pool = pickEnglishVoices();
-      if (mode === "deep") {
-        return { mode, label: "低沉男聲", voice: pool.deep, pitch: 0.45, rate: 0.78, lang: (pool.deep && pool.deep.lang) || "en-GB" };
-      }
-      if (mode === "warm") {
-        return { mode, label: "溫和男聲", voice: pool.warm, pitch: 1.0, rate: 0.96, lang: (pool.warm && pool.warm.lang) || "en-US" };
-      }
+      if (mode === "deep") return { mode, label: "低沉男聲", voice: pool.deep, pitch: 0.45, rate: 0.78, lang: (pool.deep && pool.deep.lang) || "en-GB" };
+      if (mode === "warm") return { mode, label: "溫和男聲", voice: pool.warm, pitch: 1.0, rate: 0.96, lang: (pool.warm && pool.warm.lang) || "en-US" };
       return { mode, label: "歡樂宏亮聲", voice: pool.jolly, pitch: 1.45, rate: 1.15, lang: (pool.jolly && pool.jolly.lang) || "en-US" };
     }
 
@@ -867,9 +1012,7 @@
         const res = await fetch("./questions.json", { cache: "no-store" });
         if (res.ok) {
           const parsed = await res.json();
-          if (parsed && parsed.grades && Array.isArray(parsed.cards) && parsed.cards.length) {
-            DB = parsed;
-          }
+          if (parsed && parsed.grades && Array.isArray(parsed.cards) && parsed.cards.length) DB = parsed;
         }
       } catch (_) {
         DB = FALLBACK_DATA;
@@ -950,7 +1093,6 @@
     function loadCardImage(src) {
       if (!src) return Promise.resolve(false);
       if (imageCache.has(src)) return imageCache.get(src);
-
       const promise = new Promise(resolve => {
         const img = new Image();
         img.onload = async () => {
@@ -962,7 +1104,6 @@
         img.onerror = () => resolve(false);
         img.src = src;
       });
-
       imageCache.set(src, promise);
       return promise;
     }
@@ -985,10 +1126,7 @@
         const preview = el.querySelector(".style-preview");
         if (card.image) {
           loadCardImage(card.image).then(ok => {
-            if (ok) {
-              preview.style.backgroundImage = `url("${card.image}")`;
-              preview.textContent = "";
-            }
+            if (ok) { preview.style.backgroundImage = `url("${card.image}")`; preview.textContent = ""; }
           });
         }
         el.addEventListener("click", () => {
@@ -1012,13 +1150,9 @@
       el.className = `letter-paper ${extraClass} ${card.fallbackClass || "style-airmail"}`.trim();
       el.classList.remove("has-bg-image");
       if (bgImg) bgImg.removeAttribute("src");
-
       if (!card.image) return false;
       const ok = await loadCardImage(card.image);
-      if (ok && bgImg) {
-        bgImg.src = card.image;
-        el.classList.add("has-bg-image");
-      }
+      if (ok && bgImg) { bgImg.src = card.image; el.classList.add("has-bg-image"); }
       return ok;
     }
 
@@ -1050,10 +1184,7 @@
 
     function toggleC2E() {
       c2eChallenge = !c2eChallenge;
-      if (c2eChallenge && !showZh) {
-        showZh = true;
-        document.getElementById("zhBtn").classList.add("active");
-      }
+      if (c2eChallenge && !showZh) { showZh = true; document.getElementById("zhBtn").classList.add("active"); }
       if (!c2eChallenge) replyMaskEnglish = false;
       syncC2EControls();
       renderPicker();
@@ -1067,26 +1198,108 @@
       renderReplyBilingual();
     }
 
+    function stopGalleryTimer() {
+      clearInterval(galleryTimer);
+      galleryTimer = null;
+    }
+
+    function setActiveView(viewId) {
+      ["homeView", "letterView", "replyView", "galleryView"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      document.getElementById("galleryBtn").classList.toggle("active", viewId === "galleryView");
+      if (viewId !== "galleryView") stopGalleryTimer();
+    }
+
     function goHome() {
-      document.getElementById("homeView").classList.remove("hidden");
-      document.getElementById("letterView").classList.add("hidden");
-      document.getElementById("replyView").classList.add("hidden");
+      setActiveView("homeView");
+      document.getElementById("c2eBox").classList.add("hidden");
       document.getElementById("replyC2EBox").classList.add("hidden");
       setStatus("");
     }
 
-    function renderPlainSegments(segments) {
-      return (segments || []).map(seg => `<span>${seg.text}</span>`).join("");
+    async function openGalleryView() {
+      setActiveView("galleryView");
+      document.getElementById("c2eBox").classList.add("hidden");
+      document.getElementById("replyC2EBox").classList.add("hidden");
+      const audio = document.getElementById("bgmAudio");
+      if (audio && audio.paused) {
+        try { await audio.play(); } catch (_) {}
+      }
+      await loadGalleryPhotos();
     }
+
+    async function loadGalleryPhotos() {
+      const grade = document.getElementById("galleryGradeFilter").value;
+      const caption = document.getElementById("galleryCaption");
+      caption.textContent = "正在從雲端硬碟讀取作品...";
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=gallery&grade=${encodeURIComponent(grade)}`, { cache: "no-store" });
+        const data = await res.json();
+        galleryItems = (data && data.status === "success" && Array.isArray(data.items)) ? data.items : [];
+      } catch (_) {
+        galleryItems = [];
+      }
+      galleryIndex = 0;
+      renderGallerySlide();
+      renderGalleryThumbs();
+      restartGalleryTimer();
+    }
+
+    function renderGallerySlide() {
+      const img = document.getElementById("galleryMainImg");
+      const caption = document.getElementById("galleryCaption");
+      if (!galleryItems.length) {
+        img.removeAttribute("src");
+        caption.textContent = "目前沒有符合的 PNG 作品（請確認 GAS 已更新 action=gallery 與資料夾權限）";
+        return;
+      }
+      const cur = galleryItems[galleryIndex % galleryItems.length];
+      img.src = cur.imageUrl;
+      caption.textContent = `[${cur.folder || "作品"}] ${cur.name}（${(galleryIndex % galleryItems.length) + 1} / ${galleryItems.length}）`;
+      document.querySelectorAll(".gallery-thumb").forEach((el, i) => {
+        el.classList.toggle("active", i === (galleryIndex % galleryItems.length));
+      });
+    }
+
+    function renderGalleryThumbs() {
+      const wrap = document.getElementById("galleryThumbs");
+      wrap.innerHTML = galleryItems.map((item, i) =>
+        `<img class="gallery-thumb ${i === 0 ? "active" : ""}" src="${item.imageUrl}" alt="${item.name}" onclick="selectGallerySlide(${i})">`
+      ).join("");
+    }
+
+    function selectGallerySlide(i) { galleryIndex = i; renderGallerySlide(); restartGalleryTimer(); }
+    function nextGallerySlide() { if (!galleryItems.length) return; galleryIndex = (galleryIndex + 1) % galleryItems.length; renderGallerySlide(); }
+    function prevGallerySlide() { if (!galleryItems.length) return; galleryIndex = (galleryIndex - 1 + galleryItems.length) % galleryItems.length; renderGallerySlide(); }
+
+    function toggleGalleryPlay() {
+      galleryPlaying = !galleryPlaying;
+      const btn = document.getElementById("galleryPlayBtn");
+      btn.textContent = galleryPlaying ? "⏸ 暫停輪播" : "▶ 自動輪播";
+      btn.classList.toggle("active", galleryPlaying);
+      restartGalleryTimer();
+    }
+
+    function restartGalleryTimer() {
+      stopGalleryTimer();
+      if (!galleryPlaying || !galleryItems.length) return;
+      const ms = Number(document.getElementById("galleryInterval").value || 6000);
+      galleryTimer = setInterval(nextGallerySlide, ms);
+    }
+
+    function toggleGalleryFullscreen() {
+      const stage = document.getElementById("galleryStage");
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else stage.requestFullscreen?.();
+    }
+
+    function renderPlainSegments(segments) { return (segments || []).map(seg => `<span>${seg.text}</span>`).join(""); }
 
     async function enterLetterView() {
       if (!validateStudentInfo(false)) return;
-
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
-      state.answers = {};
-      state.activeBlank = null;
-      revealedOptions = {};
-
+      state.answers = {}; state.activeBlank = null; revealedOptions = {};
       gradeData.lines.forEach(line => {
         [line.blankId, line.blankId2].filter(Boolean).forEach(blankId => {
           const opts = (gradeData.options && gradeData.options[blankId]) || [];
@@ -1094,18 +1307,11 @@
           if (!state.activeBlank) state.activeBlank = blankId;
         });
       });
-
       document.getElementById("studentBadge").textContent = `${state.studentClass}-${state.studentSeat} ${state.studentName}`;
       await syncAllCardThemes();
-
-      renderLetterLines();
-      renderPicker();
-      updateC2EPrompt();
-
-      document.getElementById("homeView").classList.add("hidden");
-      document.getElementById("replyView").classList.add("hidden");
+      renderLetterLines(); renderPicker(); updateC2EPrompt();
+      setActiveView("letterView");
       document.getElementById("replyC2EBox").classList.add("hidden");
-      document.getElementById("letterView").classList.remove("hidden");
       syncC2EControls();
       setStatus(`已記錄信箱：${state.studentEmail}；點選黃色填空更換選項。`);
     }
@@ -1114,44 +1320,26 @@
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
       const container = document.getElementById("letterLines");
       container.innerHTML = "";
-
       gradeData.lines.forEach(line => {
-        const row = document.createElement("div");
-        row.className = "line-row";
-
-        const en = document.createElement("div");
-        en.className = "en-line";
+        const row = document.createElement("div"); row.className = "line-row";
+        const en = document.createElement("div"); en.className = "en-line";
         en.innerHTML = renderPlainSegments(line.segments);
-
         const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
         [line.blankId, line.blankId2].filter(Boolean).forEach((blankId, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
+          const btn = document.createElement("button"); btn.type = "button";
           btn.className = "blank-btn" + (state.activeBlank === blankId ? " selected" : "");
           const rawVal = state.answers[blankId] || "?";
           btn.textContent = blankId === "question" ? ensureQuestionMark(rawVal, true) : rawVal;
-          btn.onclick = () => {
-            state.activeBlank = blankId;
-            renderLetterLines();
-            renderPicker();
-            updateC2EPrompt();
-          };
+          btn.onclick = () => { state.activeBlank = blankId; renderLetterLines(); renderPicker(); updateC2EPrompt(); };
           en.appendChild(btn);
           if (idx === 0 && line.afterSegments) {
-            const after = document.createElement("span");
-            after.innerHTML = renderPlainSegments(line.afterSegments);
-            en.appendChild(after);
+            const after = document.createElement("span"); after.innerHTML = renderPlainSegments(line.afterSegments); en.appendChild(after);
           }
         });
-
         const zh = document.createElement("div");
         zh.className = "zh-line" + (showZh && line.zh ? "" : " hidden");
-        const zhText = isQLine && !(line.zh || "").endsWith("？") ? `${line.zh || ""}？` : (line.zh || "");
-        zh.textContent = zhText;
-
-        row.appendChild(en);
-        row.appendChild(zh);
-        container.appendChild(row);
+        zh.textContent = isQLine && !(line.zh || "").endsWith("？") ? `${line.zh || ""}？` : (line.zh || "");
+        row.appendChild(en); row.appendChild(zh); container.appendChild(row);
       });
     }
 
@@ -1160,30 +1348,21 @@
       const grid = document.getElementById("pickerGrid");
       const title = document.getElementById("pickerTitle");
       grid.innerHTML = "";
-
       if (!state.activeBlank) return;
       const opts = (gradeData.options && gradeData.options[state.activeBlank]) || [];
       title.textContent = `選擇「${state.activeBlank}」的選項（共 ${opts.length} 組）：`;
-
       opts.forEach((opt, i) => {
         const key = `${state.activeBlank}_${i}`;
         const isRevealed = !c2eChallenge || Boolean(revealedOptions[key]) || state.answers[state.activeBlank] === opt.value;
         const card = document.createElement("div");
         card.className = "option-card" + (state.answers[state.activeBlank] === opt.value ? " active" : "");
-
         const displayVal = state.activeBlank === "question" ? ensureQuestionMark(opt.value, true) : opt.value;
-        const enHtml = isRevealed
-          ? `<div class="option-en">${displayVal}</div>`
-          : `<div class="option-en masked">點選揭曉英文</div>`;
-
+        const enHtml = isRevealed ? `<div class="option-en">${displayVal}</div>` : `<div class="option-en masked">點選揭曉英文</div>`;
         card.innerHTML = `<div style="font-size:15px;">${opt.zh || opt.label}</div>${enHtml}`;
         card.onclick = () => {
-          revealedOptions[key] = true;
-          state.answers[state.activeBlank] = opt.value;
+          revealedOptions[key] = true; state.answers[state.activeBlank] = opt.value;
           speakText(displayVal, { pitch: 1.0, rate: 0.92 });
-          renderLetterLines();
-          renderPicker();
-          updateC2EPrompt();
+          renderLetterLines(); renderPicker(); updateC2EPrompt();
         };
         grid.appendChild(card);
       });
@@ -1194,9 +1373,7 @@
       const opts = (gradeData.options && gradeData.options[state.activeBlank]) || [];
       const current = opts.find(o => o.value === state.answers[state.activeBlank]);
       const displayVal = current ? (state.activeBlank === "question" ? ensureQuestionMark(current.value, true) : current.value) : "";
-      document.getElementById("c2ePrompt").textContent = current
-        ? `中翻英挑戰：${current.zh || ""} ➔ 英文「${displayVal}」`
-        : "中翻英挑戰：請選擇填空";
+      document.getElementById("c2ePrompt").textContent = current ? `中翻英挑戰：${current.zh || ""} ➔ 英文「${displayVal}」` : "中翻英挑戰：請選擇填空";
     }
 
     function speakActiveAnswer() {
@@ -1221,10 +1398,8 @@
         if (line.blankId) parts.push(state.answers[line.blankId] || "___");
         (line.afterSegments || []).forEach(s => parts.push(s.text));
         if (line.blankId2) parts.push(state.answers[line.blankId2] || "___");
-        let en = parts.join(" ").replace(/\s+([.,!?])/g, "$1");
         const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
-        en = ensureQuestionMark(en, isQLine);
-
+        const en = ensureQuestionMark(parts.join(" ").replace(/\s+([.,!?])/g, "$1"), isQLine);
         let zh = line.zh || "";
         if (line.blankId) zh = zh.replace("……", getOptionZh(line.blankId, state.answers[line.blankId]));
         if (line.blankId2) zh = zh.replace("……", getOptionZh(line.blankId2, state.answers[line.blankId2]));
@@ -1242,73 +1417,31 @@
         { en: `Dear ${state.studentName},`, zh: `親愛的 ${state.studentName}：` },
         { en: `Ho ho ho! Thank you for your letter from Long-An Elementary School.`, zh: `呵呵呵！謝謝你從龍安國小寄來的信。` }
       ];
-
       if (state.gradeGroup === "low") {
-        pairs.push({
-          en: `You are ${a.age || "seven"} years old, love ${a.like || "snow"}, and want a ${a.gift || "teddy bear"}.`,
-          zh: `你今年${getOptionZh("age", a.age)}，喜歡${getOptionZh("like", a.like)}，還想要${getOptionZh("gift", a.gift)}。`
-        });
-        pairs.push({
-          en: `The elves are crafting a special ${a.gift || "gift"} for you!`,
-          zh: `精靈們正在為你準備特別的${getOptionZh("gift", a.gift)}！`
-        });
+        pairs.push({ en: `You are ${a.age || "seven"} years old, love ${a.like || "snow"}, and want a ${a.gift || "teddy bear"}.`, zh: `你今年${getOptionZh("age", a.age)}，喜歡${getOptionZh("like", a.like)}，還想要${getOptionZh("gift", a.gift)}。` });
+        pairs.push({ en: `The elves are crafting a special ${a.gift || "gift"} for you!`, zh: `精靈們正在為你準備特別的${getOptionZh("gift", a.gift)}！` });
       } else if (state.gradeGroup === "mid") {
-        pairs.push({
-          en: `Being a ${a.trait || "good"} kid is the best gift of all!`,
-          zh: `當一個${getOptionZh("trait", a.trait)}的孩子就是最棒的禮物！`
-        });
-        pairs.push({
-          en: `I will bring you a ${a.gift || "book"} and a ${a.familyGift || "scarf"} for your ${a.family || "mom"}.`,
-          zh: `我會帶${getOptionZh("gift", a.gift)}給你，也會帶${getOptionZh("familyGift", a.familyGift)}給你的${getOptionZh("family", a.family)}。`
-        });
+        pairs.push({ en: `Being a ${a.trait || "good"} kid is the best gift of all!`, zh: `當一個${getOptionZh("trait", a.trait)}的孩子就是最棒的禮物！` });
+        pairs.push({ en: `I will bring you a ${a.gift || "book"} and a ${a.familyGift || "scarf"} for your ${a.family || "mom"}.`, zh: `我會帶${getOptionZh("gift", a.gift)}給你，也會帶${getOptionZh("familyGift", a.familyGift)}給你的${getOptionZh("family", a.family)}。` });
       } else {
-        pairs.push({
-          en: `Working hard on ${a.effort || "learning English"} shows how strong your spirit is!`,
-          zh: `你今年努力${getOptionZh("effort", a.effort)}，展現了很棒的毅力！`
-        });
-        pairs.push({
-          en: `I hope your wish for ${a.wish || "good health for my family"} comes true soon.`,
-          zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。`
-        });
+        pairs.push({ en: `Working hard on ${a.effort || "learning English"} shows how strong your spirit is!`, zh: `你今年努力${getOptionZh("effort", a.effort)}，展現了很棒的毅力！` });
+        pairs.push({ en: `I hope your wish for ${a.wish || "good health for my family"} comes true soon.`, zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。` });
       }
-
       const q = (a.question || "").toLowerCase();
       let qReplyEn = "Keep asking great questions and stay curious!";
       let qReplyZh = "請繼續提出很棒的問題，保持好奇心！";
-      if (q.includes("sun") || q.includes("north pole now")) {
-        qReplyEn = "Yes! During polar night around December, the sun stays below the horizon at the North Pole.";
-        qReplyZh = "沒錯！十二月前後正值極夜，北極的太陽會留在海平線以下。";
-      } else if (q.includes("rudolph") || q.includes("nose")) {
-        qReplyEn = "Yes, Rudolph's nose really glows bright red like a warm lantern in the blizzard!";
-        qReplyZh = "真的！魯道夫的鼻子在暴風雪中就像溫暖的燈籠一樣發亮！";
-      } else if (q.includes("reindeer")) {
-        qReplyEn = "My reindeer are doing great! Rudolph is ready to fly.";
-        qReplyZh = "我的麋鹿都很好！魯道夫準備好飛了。";
-      } else if (q.includes("cold")) {
-        qReplyEn = "Yes, it is very snowy and cold at the North Pole!";
-        qReplyZh = "沒錯，北極下著大雪而且很冷！";
-      } else if (q.includes("christmas eve")) {
-        qReplyEn = "I love warm milk and chocolate chip cookies on Christmas Eve!";
-        qReplyZh = "我最喜歡平安夜的溫牛奶與巧克力餅乾了！";
-      } else if (q.includes("sleigh")) {
-        qReplyEn = "I park my sleigh on the snowy roof of the North Pole workshop.";
-        qReplyZh = "我把雪橇停在北極工坊鋪滿雪的屋頂上。";
-      } else if (q.includes("travel")) {
-        qReplyEn = "With Christmas magic and my sleigh, we fly faster than the wind!";
-        qReplyZh = "靠著聖誕魔法與雪橇，我們飛得比風還快！";
-      } else if (q.includes("elves")) {
-        qReplyEn = "The elves rest, drink hot cocoa, and plan next year's toys.";
-        qReplyZh = "精靈們休息、喝熱可可，並規劃明年的玩具。";
-      } else if (q.includes("snow")) {
-        qReplyEn = "Canada and northern Europe often get huge snowfalls!";
-        qReplyZh = "加拿大與北歐通常會有很厚的降雪！";
-      } else if (q.includes("kind")) {
-        qReplyEn = "I read every letter and see how you care for others at Long-An!";
-        qReplyZh = "我讀了每一封信，也看見你在龍安關懷別人的心！";
-      }
-
+      if (q.includes("sun") || q.includes("north pole now")) { qReplyEn = "Yes! During polar night around December, the sun stays below the horizon at the North Pole."; qReplyZh = "沒錯！十二月前後正值極夜，北極的太陽會留在海平線以下。"; }
+      else if (q.includes("rudolph") || q.includes("nose")) { qReplyEn = "Yes, Rudolph's nose really glows bright red like a warm lantern in the blizzard!"; qReplyZh = "真的！魯道夫的鼻子在暴風雪中就像溫暖的燈籠一樣發亮！"; }
+      else if (q.includes("reindeer")) { qReplyEn = "My reindeer are doing great! Rudolph is ready to fly."; qReplyZh = "我的麋鹿都很好！魯道夫準備好飛了。"; }
+      else if (q.includes("cold")) { qReplyEn = "Yes, it is very snowy and cold at the North Pole!"; qReplyZh = "沒錯，北極下著大雪而且很冷！"; }
+      else if (q.includes("christmas eve")) { qReplyEn = "I love warm milk and chocolate chip cookies on Christmas Eve!"; qReplyZh = "我最喜歡平安夜的溫牛奶與巧克力餅乾了！"; }
+      else if (q.includes("sleigh")) { qReplyEn = "I park my sleigh on the snowy roof of the North Pole workshop."; qReplyZh = "我把雪橇停在北極工坊鋪滿雪的屋頂上。"; }
+      else if (q.includes("travel")) { qReplyEn = "With Christmas magic and my sleigh, we fly faster than the wind!"; qReplyZh = "靠著聖誕魔法與雪橇，我們飛得比風還快！"; }
+      else if (q.includes("elves")) { qReplyEn = "The elves rest, drink hot cocoa, and plan next year's toys."; qReplyZh = "精靈們休息、喝熱可可，並規劃明年的玩具。"; }
+      else if (q.includes("snow")) { qReplyEn = "Canada and northern Europe often get huge snowfalls!"; qReplyZh = "加拿大與北歐通常會有很厚的降雪！"; }
+      else if (q.includes("kind")) { qReplyEn = "I read every letter and see how you care for others at Long-An!"; qReplyZh = "我讀了每一封信，也看見你在龍安關懷別人的心！"; }
       pairs.push({ en: qReplyEn, zh: qReplyZh });
-      pairs.push({ en: `Love, Santa 🎅`, zh: `愛你的聖誕老公公 🎅` });
+      pairs.push({ en: "Love, Santa 🎅", zh: "愛你的聖誕老公公 🎅" });
       return pairs;
     }
 
@@ -1318,12 +1451,7 @@
         const enClass = replyMaskEnglish ? "bilingual-en masked" : "bilingual-en";
         const enText = replyMaskEnglish ? "（點上方顯示英文或按朗讀）" : p.en;
         const zhClass = (showZh && p.zh) ? "zh-line" : "zh-line hidden";
-        return `
-          <div class="bilingual-item">
-            <div class="${enClass}">${enText}</div>
-            <div class="${zhClass}">${p.zh || ""}</div>
-          </div>
-        `;
+        return `<div class="bilingual-item"><div class="${enClass}">${enText}</div><div class="${zhClass}">${p.zh || ""}</div></div>`;
       }).join("");
     }
 
@@ -1336,35 +1464,21 @@
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = options.lang || "en-US";
-      utter.rate = options.rate ?? 0.92;
-      utter.pitch = options.pitch ?? 1.0;
+      utter.lang = options.lang || "en-US"; utter.rate = options.rate ?? 0.92; utter.pitch = options.pitch ?? 1.0;
       if (options.voice) utter.voice = options.voice;
       window.speechSynthesis.speak(utter);
     }
 
-    function speakLetter() {
-      speakText(state.studentLetterPlain || buildStudentPairs().map(p => p.en).join(" "), { pitch: 1.0, rate: 0.92 });
-    }
-
+    function speakLetter() { speakText(state.studentLetterPlain || buildStudentPairs().map(p => p.en).join(" "), { pitch: 1.0, rate: 0.92 }); }
     function speakSantaReply() {
       const cfg = getSantaVoiceConfig();
-      speakText(state.santaReplyPlain || buildSantaDynamicPairs().map(p => p.en).join(" "), {
-        voice: cfg.voice,
-        lang: cfg.lang,
-        pitch: cfg.pitch,
-        rate: cfg.rate
-      });
+      speakText(state.santaReplyPlain || buildSantaDynamicPairs().map(p => p.en).join(" "), { voice: cfg.voice, lang: cfg.lang, pitch: cfg.pitch, rate: cfg.rate });
     }
 
     function listenStudent() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        setStatus("此平板瀏覽器不支援語音辨識，仍可使用「唸整封信」練習喔！");
-        return;
-      }
-      const rec = new SpeechRecognition();
-      rec.lang = "en-US";
+      if (!SpeechRecognition) { setStatus("此平板瀏覽器不支援語音辨識，仍可使用「唸整封信」練習喔！"); return; }
+      const rec = new SpeechRecognition(); rec.lang = "en-US";
       setStatus("🎤 請開口唸出你的英文信...");
       rec.onresult = (e) => setStatus(`⭐ 太棒了！聽到你唸：「${e.results[0][0].transcript}」`);
       rec.onerror = () => setStatus("未清楚收到聲音，可再試一次或直接寄出。");
@@ -1376,154 +1490,92 @@
       if (imgEl.complete && imgEl.naturalWidth > 0) return;
       await new Promise(resolve => {
         const done = () => resolve();
-        imgEl.addEventListener("load", done, { once: true });
-        imgEl.addEventListener("error", done, { once: true });
+        imgEl.addEventListener("load", done, { once: true }); imgEl.addEventListener("error", done, { once: true });
         setTimeout(done, 1200);
       });
     }
 
     async function sendLetterToSanta() {
-      if (!validateStudentInfo(false)) {
-        goHome();
-        return;
-      }
-
-      state.studentPairs = buildStudentPairs();
-      state.santaPairs = buildSantaDynamicPairs();
+      if (!validateStudentInfo(false)) { goHome(); return; }
+      state.studentPairs = buildStudentPairs(); state.santaPairs = buildSantaDynamicPairs();
       state.studentLetterPlain = state.studentPairs.map(p => p.en).join("\n");
       state.santaReplyPlain = state.santaPairs.map(p => p.en).join("\n");
       replyMaskEnglish = false;
-
       document.getElementById("finalSchoolTag").textContent = `龍安國小 ${state.studentClass}-${state.studentSeat}`;
       renderReplyBilingual();
-
-      document.getElementById("letterView").classList.add("hidden");
-      document.getElementById("c2eBox").classList.add("hidden");
-      document.getElementById("replyView").classList.remove("hidden");
-      syncC2EControls();
-
+      setActiveView("replyView"); document.getElementById("c2eBox").classList.add("hidden"); syncC2EControls();
       setStatus("⏳ 正在載入卡片底圖並準備截圖...");
       await syncAllCardThemes();
-      await Promise.all([
-        waitImgReady(document.getElementById("finalStudentBgImg")),
-        waitImgReady(document.getElementById("finalSantaBgImg"))
-      ]);
-      if (document.fonts && document.fonts.ready) {
-        try { await document.fonts.ready; } catch (_) {}
-      }
-      await nextFrame();
-
-      await sendToGas(false);
+      await Promise.all([waitImgReady(document.getElementById("finalStudentBgImg")), waitImgReady(document.getElementById("finalSantaBgImg"))]);
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
+      await nextFrame(); await sendToGas(false);
     }
 
     async function captureDualImage() {
       const area = document.getElementById("captureArea");
       const snowLayer = document.getElementById("snowLayer");
-      const prevC2E = c2eChallenge;
-      const prevMask = replyMaskEnglish;
+      const treeLayer = document.getElementById("treeLayer");
+      const prevC2E = c2eChallenge, prevMask = replyMaskEnglish;
       const prevSnowHidden = snowLayer.classList.contains("hidden");
+      const prevTreeHidden = treeLayer.classList.contains("hidden");
 
-      c2eChallenge = false;
-      replyMaskEnglish = false;
-      snowLayer.classList.add("hidden");
-      syncC2EControls();
-      renderReplyBilingual();
-
+      c2eChallenge = false; replyMaskEnglish = false;
+      snowLayer.classList.add("hidden"); treeLayer.classList.add("hidden");
+      syncC2EControls(); renderReplyBilingual();
       await syncAllCardThemes();
-      await Promise.all([
-        waitImgReady(document.getElementById("finalStudentBgImg")),
-        waitImgReady(document.getElementById("finalSantaBgImg"))
-      ]);
-      area.classList.add("is-capturing");
-      await nextFrame();
-
+      await Promise.all([waitImgReady(document.getElementById("finalStudentBgImg")), waitImgReady(document.getElementById("finalSantaBgImg"))]);
+      area.classList.add("is-capturing"); await nextFrame();
       try {
-        const canvas = await html2canvas(area, {
-          scale: 1.35,
-          backgroundColor: "#fdf8ee",
-          useCORS: false,
-          allowTaint: true
-        });
+        const canvas = await html2canvas(area, { scale: 1.35, backgroundColor: "#fdf8ee", useCORS: false, allowTaint: true });
         return canvas.toDataURL("image/png");
       } finally {
         area.classList.remove("is-capturing");
         snowLayer.classList.toggle("hidden", prevSnowHidden);
-        c2eChallenge = prevC2E;
-        replyMaskEnglish = prevMask;
-        syncC2EControls();
-        renderReplyBilingual();
+        treeLayer.classList.toggle("hidden", prevTreeHidden);
+        c2eChallenge = prevC2E; replyMaskEnglish = prevMask;
+        syncC2EControls(); renderReplyBilingual();
       }
     }
 
     async function downloadCapture() {
       const dataUrl = await captureDualImage();
       const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = `${state.studentClass}_${state.studentSeat}_${state.studentName}_DearSanta.png`;
-      a.click();
+      a.href = dataUrl; a.download = `${state.studentClass}_${state.studentSeat}_${state.studentName}_DearSanta.png`; a.click();
     }
 
     async function sendToGas(isTest) {
       if (!validateStudentInfo(isTest)) return;
       setStatus(isTest ? "⏳ 正在測試後台連線..." : `⏳ 正在回傳雲端硬碟並寄信給 ${state.studentEmail}...`);
-
       let imageBase64 = "";
       if (isTest) {
-        const canvas = document.createElement("canvas");
-        canvas.width = 480;
-        canvas.height = 200;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#fdf8ee";
-        ctx.fillRect(0, 0, 480, 200);
-        ctx.fillStyle = "#184d36";
-        ctx.font = "bold 20px sans-serif";
+        const canvas = document.createElement("canvas"); canvas.width = 480; canvas.height = 200;
+        const ctx = canvas.getContext("2d"); ctx.fillStyle = "#fdf8ee"; ctx.fillRect(0, 0, 480, 200);
+        ctx.fillStyle = "#184d36"; ctx.font = "bold 20px sans-serif";
         ctx.fillText("龍安國小 Dear Santa 連線測試成功!", 30, 85);
         ctx.fillText(`學生: ${state.studentClass}-${state.studentSeat} ${state.studentName}`, 30, 130);
         imageBase64 = canvas.toDataURL("image/png");
-      } else {
-        imageBase64 = await captureDualImage();
-      }
+      } else { imageBase64 = await captureDualImage(); }
 
       const payload = {
-        studentClass: state.studentClass,
-        studentSeat: state.studentSeat,
-        studentName: state.studentName,
-        studentEmail: state.studentEmail,
-        recipientEmail: state.studentEmail,
-        sendEmail: !isTest && Boolean(state.studentEmail),
-        gradeGroup: state.gradeGroup,
-        cardStyle: state.cardStyle,
+        studentClass: state.studentClass, studentSeat: state.studentSeat, studentName: state.studentName,
+        studentEmail: state.studentEmail, recipientEmail: state.studentEmail, sendEmail: !isTest && Boolean(state.studentEmail),
+        gradeGroup: state.gradeGroup, cardStyle: state.cardStyle,
         studentLetter: isTest ? "Connection test letter" : state.studentLetterPlain,
-        santaReply: isTest ? "Connection test reply" : state.santaReplyPlain,
-        imageBase64
+        santaReply: isTest ? "Connection test reply" : state.santaReplyPlain, imageBase64
       };
-
       const bodyStr = JSON.stringify(payload);
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: bodyStr
-        });
+        const res = await fetch(GAS_WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: bodyStr });
         const result = await res.json();
         if (result.status === "success") {
           const mailNote = !isTest && state.studentEmail ? `（${result.emailStatus || `寄信至 ${state.studentEmail}`}）` : "";
           setStatus(`🎉 回傳成功${mailNote}！${result.fileUrl ? `<a href="${result.fileUrl}" target="_blank">開啟圖片</a>` : ""}`);
-        } else {
-          setStatus("❌ 後台回傳錯誤：" + result.message);
-        }
+        } else { setStatus("❌ 後台回傳錯誤：" + result.message); }
       } catch (err) {
         try {
-          await fetch(GAS_WEB_APP_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: bodyStr
-          });
+          await fetch(GAS_WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: bodyStr });
           setStatus(`⚠️ 瀏覽器擋住回應讀取，已改用備援送出（收件人：${state.studentEmail || "測試"}）；請至雲端硬碟與信箱確認。`);
-        } catch (fallbackErr) {
-          setStatus("❌ 回傳失敗，請確認 GAS 部署權限為「所有人」：" + fallbackErr.message);
-        }
+        } catch (fallbackErr) { setStatus("❌ 回傳失敗，請確認 GAS 部署權限為「所有人」：" + fallbackErr.message); }
       }
     }
 
