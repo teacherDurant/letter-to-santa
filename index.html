@@ -665,8 +665,8 @@
             age: [
               { value: "six", label: "🎈 six", zh: "六歲" },
               { value: "seven", label: "🧸 seven", zh: "七歲" },
-              { value: "eight", label": "⭐ eight", zh: "八歲" },
-              { value: "nine", label": "❄️ nine", zh: "九歲" }
+              { value: "eight", label: "⭐ eight", zh: "八歲" },
+              { value: "nine", label: "❄️ nine", zh: "九歲" }
             ],
             like: [
               { value: "snow", label: "❄️ snow", zh: "雪" },
@@ -693,7 +693,6 @@
     let c2eChallenge = false;
     let replyMaskEnglish = false;
     let revealedOptions = {};
-    // 三種可明顯區分的聖誕老人聲線模式：deep（低沉男聲）、warm（溫和男聲）、jolly（歡樂宏亮聲）
     const VOICE_MODES = ["deep", "warm", "jolly"];
     let santaVoiceIndex = 0;
     let cachedVoices = [];
@@ -719,7 +718,7 @@
       const t = (text || "").trim();
       if (!t) return false;
       if (/[?？]$/.test(t)) return true;
-      return /^(can|could|would|will|do|does|did|is|are|am|was|were|have|has|how|what|where|when|why|which|who) /i.test(t);
+      return /^(can|could|would|will|do|does|did|is|are|am|was|were|have|has|how|what|where|when|why|which|who)\b/i.test(t);
     }
 
     function ensureQuestionMark(text, isQuestionLine = false) {
@@ -1388,10 +1387,8 @@
 
       state.studentPairs = buildStudentPairs();
       state.santaPairs = buildSantaDynamicPairs();
-      state.studentLetterPlain = state.studentPairs.map(p => p.en).join("
-");
-      state.santaReplyPlain = state.santaPairs.map(p => p.en).join("
-");
+      state.studentLetterPlain = state.studentPairs.map(p => p.en).join("\n");
+      state.santaReplyPlain = state.santaPairs.map(p => p.en).join("\n");
       replyMaskEnglish = false;
 
       document.getElementById("finalSchoolTag").textContent = `龍安國小 ${state.studentClass}-${state.studentSeat}`;
