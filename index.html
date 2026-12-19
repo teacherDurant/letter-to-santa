@@ -124,22 +124,34 @@
 
     .pill-btn.active { background: var(--bg-green); color: #fff; }
 
-    .music-banner {
-      display: flex;
+    /* 簡約左側音樂列 */
+    .music-mini-bar {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: 16px;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
       background: #eef6f1;
-      border: 2px solid #9ec4ae;
-      margin-bottom: 14px;
+      border: 1.5px solid #9ec4ae;
+      margin-bottom: 12px;
     }
 
-    .music-info { font-size: 14px; font-weight: 700; color: var(--bg-green); }
-    .music-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .music-volume { width: 110px; accent-color: var(--bg-green); cursor: pointer; }
+    .music-mini-btn {
+      border: none;
+      background: var(--bg-green);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .music-mini-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--bg-green);
+    }
 
     .rotate-tip {
       display: none;
@@ -506,13 +518,9 @@
     </div>
 
     <section id="homeView">
-      <div class="music-banner">
-        <div class="music-info" id="musicStatusText">🎵 背景聖誕音樂：assets/audio/christmas-bgm.mp3</div>
-        <div class="music-actions">
-          <button class="pill-btn" type="button" id="musicBtn" onclick="toggleBgm()">▶️ 播放音樂</button>
-          <label for="volumeRange" style="font-size:13px;font-weight:700;color:#184d36;">音量</label>
-          <input class="music-volume" id="volumeRange" type="range" min="0" max="1" step="0.05" value="0.35" oninput="setBgmVolume(this.value)">
-        </div>
+      <div class="music-mini-bar">
+        <button class="music-mini-btn" type="button" id="musicBtn" onclick="toggleBgm()">▶️ 播放音樂</button>
+        <span class="music-mini-text" id="musicStatusText">聖誕音樂</span>
       </div>
 
       <div class="section-title">✏️ 1. 寫下你的資料（皆為必填）</div>
@@ -757,19 +765,14 @@
 
     function initBgmControls() {
       const audio = document.getElementById("bgmAudio");
-      const volRange = document.getElementById("volumeRange");
       const btn = document.getElementById("musicBtn");
       const info = document.getElementById("musicStatusText");
-      audio.volume = Number(volRange.value || 0.35);
+      audio.volume = 0.35;
 
       audio.addEventListener("error", () => {
-        btn.textContent = "⚠️ 找不到音檔";
-        info.textContent = "請確認已上傳 assets/audio/christmas-bgm.mp3";
+        btn.textContent = "⚠️ 音檔遺失";
+        info.textContent = "無音檔";
       });
-    }
-
-    function setBgmVolume(val) {
-      document.getElementById("bgmAudio").volume = Math.max(0, Math.min(1, Number(val)));
     }
 
     async function toggleBgm() {
@@ -779,16 +782,16 @@
       if (!audio.paused) {
         audio.pause();
         btn.textContent = "▶️ 播放音樂";
-        info.textContent = "🎵 背景聖誕音樂：已暫停";
+        info.textContent = "已暫停";
         return;
       }
       try {
         await audio.play();
         btn.textContent = "⏸️ 暫停音樂";
-        info.textContent = "🎵 背景聖誕音樂：播放中";
+        info.textContent = "播放中";
       } catch (_) {
         btn.textContent = "▶️ 播放音樂";
-        info.textContent = "⚠️ 無法播放，請確認 assets/audio/christmas-bgm.mp3 已上傳";
+        info.textContent = "無法播放";
       }
     }
 
@@ -1504,7 +1507,7 @@
         });
         const result = await res.json();
         if (result.status === "success") {
-          const mailNote = !isTest && state.studentEmail ? `，並已寄信至 ${state.studentEmail}` : "";
+          const mailNote = !isTest && state.studentEmail ? `（${result.emailStatus || `寄信至 ${state.studentEmail}`}）` : "";
           setStatus(`🎉 回傳成功${mailNote}！${result.fileUrl ? `<a href="${result.fileUrl}" target="_blank">開啟圖片</a>` : ""}`);
         } else {
           setStatus("❌ 後台回傳錯誤：" + result.message);
