@@ -39,7 +39,6 @@
       overflow-x: hidden;
     }
 
-    /* 卡片以外的背景雪花層 */
     .snow-layer {
       position: fixed;
       inset: 0;
@@ -60,15 +59,9 @@
     }
 
     @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -24px, 0) rotate(0deg);
-      }
-      50% {
-        transform: translate3d(var(--drift, 18px), 50vh, 0) rotate(180deg);
-      }
-      100% {
-        transform: translate3d(calc(var(--drift, 18px) * -0.5), 106vh, 0) rotate(360deg);
-      }
+      0% { transform: translate3d(0, -24px, 0) rotate(0deg); }
+      50% { transform: translate3d(var(--drift, 18px), 50vh, 0) rotate(180deg); }
+      100% { transform: translate3d(calc(var(--drift, 18px) * -0.5), 106vh, 0) rotate(360deg); }
     }
 
     .app-container {
@@ -163,6 +156,40 @@
 
     .section-title { font-size: 18px; font-weight: 700; margin: 18px 0 10px; color: var(--bg-green); }
     .student-form { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; }
+    .email-row { margin-top: 12px; }
+    .email-input-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 2px solid var(--border-tan);
+      border-radius: 14px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .email-input-wrap.invalid {
+      border-color: var(--red);
+      background: #fff5f4;
+      box-shadow: 0 0 0 3px rgba(217, 67, 54, 0.16);
+    }
+    .email-input-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+    }
+    .email-domain-badge {
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      background: #f2ece0;
+      color: var(--bg-green);
+      font-weight: 700;
+      font-size: 15px;
+      border-left: 2px solid var(--border-tan);
+      white-space: nowrap;
+    }
+
     .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #555; }
     .req-mark { color: var(--red); font-weight: 700; margin-left: 2px; }
 
@@ -347,20 +374,10 @@
       color: #3a3a3a;
       margin-top: 3px;
       font-weight: 600;
-      line-height: 1.95;
+      line-height: 1.55;
     }
 
     .zh-line.hidden { display: none; }
-
-    ruby { ruby-position: over; }
-    ruby rt {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #c63b2b;
-      ruby-align: center;
-      display: none;
-    }
-    body.show-zhuyin ruby rt { display: ruby-text; }
 
     .c2e-box {
       margin-top: 12px;
@@ -386,7 +403,7 @@
 
     .picker-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -444,6 +461,8 @@
       .app-container { padding: 16px 16px 26px; border-radius: 22px; }
       .dual-grid, .grade-grid, .student-form { grid-template-columns: 1fr; }
       .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .email-input-wrap { flex-direction: column; }
+      .email-domain-badge { border-left: none; border-top: 2px solid var(--border-tan); padding: 8px 12px; }
       .letter-paper { padding: 16px 16px 28px; min-height: 300px; }
       .letter-paper.has-bg-image { padding: 58px 26px 92px; min-height: 450px; }
       .en-line { font-size: 17px; }
@@ -459,7 +478,7 @@
     }
   </style>
 </head>
-<body class="show-zhuyin">
+<body>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
 
   <div class="app-container">
@@ -476,7 +495,6 @@
 
       <div class="top-controls">
         <button class="pill-btn active" id="snowBtn" onclick="toggleSnow()">❄️ 下雪特效</button>
-        <button class="pill-btn active" id="zhuyinBtn" onclick="toggleZhuyin()">ㄅ 中文注音</button>
         <button class="pill-btn active" id="zhBtn" onclick="toggleZh()">中翻譯</button>
         <button class="pill-btn" id="c2eBtn" onclick="toggleC2E()">中翻英挑戰</button>
         <button class="pill-btn" onclick="goHome()">🏠 首頁</button>
@@ -497,7 +515,7 @@
         </div>
       </div>
 
-      <div class="section-title">✏️ 1. 寫下你的資料（三欄皆為必填）</div>
+      <div class="section-title">✏️ 1. 寫下你的資料（皆為必填）</div>
       <div class="student-form">
         <div class="input-group">
           <label for="classInput">班級<span class="req-mark">*</span></label>
@@ -513,12 +531,20 @@
         </div>
       </div>
 
+      <div class="input-group email-row">
+        <label for="emailPrefixInput">學校信箱帳號（寄送雙信截圖用）<span class="req-mark">*</span></label>
+        <div class="email-input-wrap" id="emailWrap">
+          <input id="emailPrefixInput" type="text" placeholder="輸入帳號前綴，例: s112345" autocomplete="username" required>
+          <span class="email-domain-badge">@student.laps.tyc.edu.tw</span>
+        </div>
+      </div>
+
       <div class="section-title">🎒 2. 選擇年級</div>
       <div class="grade-grid" id="gradeGroup">
         <div class="select-card active" data-grade="low">
           <span class="emoji">🐣</span>
           <span class="card-title">低年級</span>
-          <span class="card-sub">1 ~ 2 年級 (預設中文注音)</span>
+          <span class="card-sub">1 ~ 2 年級</span>
         </div>
         <div class="select-card" data-grade="mid">
           <span class="emoji">🦌</span>
@@ -588,10 +614,10 @@
       </div>
 
       <div class="toolbar">
-        <button class="btn-secondary" onclick="speakSantaReply()">🔊 聽聖誕老人回信（男聲）</button>
+        <button class="btn-secondary" onclick="speakSantaReply()">🔊 聽聖誕老人回信</button>
         <button class="btn-secondary" id="santaVoiceBtn" onclick="toggleSantaVoiceMode()">🎙️ 聖誕聲線：低沉男聲</button>
         <button class="btn-secondary" onclick="downloadCapture()">📥 下載雙信圖片</button>
-        <button class="btn-primary" id="uploadBtn" onclick="sendToGas(false)">☁️ 重新回傳雲端硬碟</button>
+        <button class="btn-primary" id="uploadBtn" onclick="sendToGas(false)">☁️ 重新回傳並寄信</button>
       </div>
     </section>
 
@@ -602,47 +628,13 @@
 
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby7juHKx-j1WFRdu8tZVB2H7vOwTMeqU7RJkfFCM6DzXBOv3n50PrdweeGOKfgE1Ii4/exec";
-
-    const ZH_RUBY_MAP = {
-      "親": "ㄑㄧㄣ", "愛": "ㄞˋ", "的": "˙ㄉㄜ", "聖": "ㄕㄥˋ", "誕": "ㄉㄢˋ", "老": "ㄌㄠˇ", "公": "ㄍㄨㄥ",
-      "我": "ㄨㄛˇ", "今": "ㄐㄧㄣ", "年": "ㄋㄧㄢˊ", "幾": "ㄐㄧˇ", "歲": "ㄙㄨㄟˋ", "喜": "ㄒㄧˇ", "歡": "ㄏㄨㄢ",
-      "想": "ㄒㄧㄤˇ", "要": "ㄧㄠˋ", "一": "ㄧˋ", "個": "˙ㄍㄜ", "快": "ㄎㄨㄞˋ", "樂": "ㄌㄜˋ", "是": "ㄕˋ",
-      "孩": "ㄏㄞˊ", "子": "˙ㄗ", "當": "ㄉㄤ", "禮": "ㄌㄧˇ", "物": "˙ㄨ", "你": "ㄋㄧˇ", "可": "ㄎㄜˇ", "以": "ㄧˇ",
-      "帶": "ㄉㄞˋ", "給": "ㄍㄟˇ", "嗎": "˙ㄇㄚ", "問": "ㄨㄣˋ", "題": "ㄊㄧˊ", "努": "ㄋㄨˇ", "力": "ㄌㄧˋ",
-      "願": "ㄩㄢˋ", "望": "ㄨㄤˋ", "進": "ㄐㄧㄣˋ", "階": "ㄐㄧㄝ", "提": "ㄊㄧˊ", "六": "ㄌㄧㄡˋ", "七": "ㄑㄧ",
-      "八": "ㄅㄚ", "九": "ㄐㄧㄡˇ", "雪": "ㄒㄩㄝˇ", "小": "ㄒㄧㄠˇ", "狗": "ㄍㄡˇ", "貓": "ㄇㄠ", "蘋": "ㄆㄧㄥˊ",
-      "果": "ㄍㄨㄛˇ", "餅": "ㄅㄧㄥˇ", "乾": "ㄍㄢ", "魚": "ㄩˊ", "星": "ㄒㄧㄥ", "音": "ㄧㄣ", "泰": "ㄊㄞˋ",
-      "迪": "ㄉㄧˊ", "熊": "ㄒㄩㄥˊ", "機": "ㄐㄧ", "器": "ㄑㄧˋ", "人": "ㄖㄣˊ", "球": "ㄑㄧㄡˊ", "火": "ㄏㄨㄛˇ",
-      "車": "ㄔㄜ", "著": "ㄓㄨㄛˊ", "色": "ㄙㄜˋ", "本": "ㄅㄣˇ", "玩": "ㄨㄢˊ", "偶": "ㄡˇ", "乖": "ㄍㄨㄞ",
-      "巧": "ㄑㄧㄠˇ", "助": "ㄓㄨˋ", "善": "ㄕㄢˋ", "良": "ㄌㄧㄤˊ", "有": "ㄧㄡˇ", "貌": "ㄇㄠˋ", "探": "ㄊㄢˋ",
-      "險": "ㄒㄧㄢˇ", "勇": "ㄩㄥˇ", "敢": "ㄍㄢˇ", "腳": "ㄐㄧㄠˇ", "踏": "ㄊㄚˋ", "故": "ㄍㄨˋ", "事": "ㄕˋ",
-      "書": "ㄕㄨ", "拼": "ㄆㄧㄣ", "圖": "ㄊㄨˊ", "桌": "ㄓㄨㄛ", "遊": "ㄧㄡˊ", "手": "ㄕㄡˇ", "錶": "ㄅㄧㄠˇ",
-      "遠": "ㄩㄢˇ", "鏡": "ㄐㄧㄥˋ", "直": "ㄓˊ", "排": "ㄆㄞˊ", "輪": "ㄌㄨㄣˊ", "媽": "ㄇㄚ", "爸": "ㄅㄚˋ",
-      "哥": "ㄍㄜ", "弟": "ㄉㄧˋ", "姊": "ㄐㄧㄝˇ", "妹": "ㄇㄟˋ", "奶": "ㄋㄞˇ", "阿": "ㄚ", "嬤": "ㄇㄛˊ",
-      "爺": "ㄧㄝˊ", "相": "ㄒㄧㄤˋ", "馬": "ㄇㄚˇ", "克": "ㄎㄜˋ", "杯": "ㄅㄟ", "圍": "ㄨㄟˊ", "巾": "ㄐㄧㄣ",
-      "花": "ㄏㄨㄚ", "束": "ㄕㄨˋ", "傘": "ㄙㄢˇ", "護": "ㄏㄨˋ", "霜": "ㄕㄨㄤ", "麋": "ㄇㄧˊ", "鹿": "ㄌㄨˋ",
-      "好": "ㄏㄠˇ", "北": "ㄅㄟˇ", "極": "ㄐㄧˊ", "冷": "ㄌㄥˇ", "不": "ㄅㄨˊ", "平": "ㄆㄧㄥˊ", "安": "ㄢ",
-      "夜": "ㄧㄝˋ", "吃": "ㄔ", "什": "ㄕㄣˊ", "麼": "˙ㄇㄜ", "橇": "ㄑㄧㄠ", "停": "ㄊㄧㄥˊ", "在": "ㄗㄞˋ",
-      "哪": "ㄋㄚˇ", "裡": "ㄌㄧˇ", "學": "ㄒㄩㄝˊ", "英": "ㄧㄥ", "文": "ㄨㄣˊ", "運": "ㄩㄣˋ", "動": "ㄉㄨㄥˋ",
-      "幫": "ㄅㄤ", "同": "ㄊㄨㄥˊ", "練": "ㄌㄧㄢˋ", "習": "ㄒㄧˊ", "樂": "ㄩㄝˋ", "讀": "ㄉㄨˊ", "科": "ㄎㄜ",
-      "普": "ㄆㄨˇ", "存": "ㄘㄨㄣˊ", "錢": "ㄑㄧㄢˊ", "顆": "ㄎㄜ", "新": "ㄒㄧㄣ", "籃": "ㄌㄢˊ", "漫": "ㄇㄢˋ",
-      "畫": "ㄏㄨㄚˋ", "家": "ㄐㄧㄚ", "健": "ㄐㄧㄢˋ", "康": "ㄎㄤ", "世": "ㄕˋ", "界": "ㄐㄧㄝˋ", "和": "ㄏㄜˊ",
-      "淨": "ㄐㄧㄥˋ", "海": "ㄏㄞˇ", "洋": "ㄧㄤˊ", "更": "ㄍㄥˋ", "多": "ㄉㄨㄛ", "旅": "ㄌㄩˇ", "行": "ㄒㄧㄥˊ",
-      "時": "ㄕˊ", "間": "ㄐㄧㄢ", "如": "ㄖㄨˊ", "何": "ㄏㄜˊ", "晚": "ㄨㄢˇ", "環": "ㄏㄨㄢˊ", "精": "ㄐㄧㄥ",
-      "靈": "ㄌㄧㄥˊ", "後": "ㄏㄡˋ", "做": "ㄗㄨㄛˋ", "國": "ㄍㄨㄛˊ", "最": "ㄗㄨㄟˋ", "大": "ㄉㄚˋ", "怎": "ㄗㄣˇ",
-      "知": "ㄓ", "道": "ㄉㄠˋ", "誰": "ㄕㄟˊ", "很": "ㄏㄣˇ", "驕": "ㄐㄧㄠ", "傲": "ㄠˋ", "都": "ㄉㄡ",
-      "準": "ㄓㄨㄣˇ", "備": "ㄅㄟˋ", "飛": "ㄈㄟ", "了": "˙ㄌㄜ", "沒": "ㄇㄟˊ", "錯": "ㄘㄨㄛˋ", "下": "ㄒㄧㄚˋ",
-      "著": "˙ㄓㄜ", "靠": "ㄎㄠˋ", "魔": "ㄇㄛˊ", "法": "ㄈㄚˇ", "與": "ㄩˇ", "得": "ㄉㄜˊ", "比": "ㄅㄧˇ",
-      "風": "ㄈㄥ", "還": "ㄏㄞˊ", "快": "ㄎㄨㄞˋ", "們": "˙ㄇㄣ", "休": "ㄒㄧㄡ", "息": "ㄒㄧˊ", "喝": "ㄏㄜ",
-      "熱": "ㄖㄜˋ", "規": "ㄍㄨㄟ", "劃": "ㄏㄨㄚˋ", "明": "ㄇㄧㄥˊ", "為": "ㄨㄟˋ", "感": "ㄍㄢˇ", "到": "ㄉㄠˋ",
-      "非": "ㄈㄟ", "常": "ㄔㄤˊ", "謝": "ㄒㄧㄝˋ", "龍": "ㄌㄨㄥˊ", "校": "ㄒㄧㄠˋ", "祝": "ㄓㄨˋ", "福": "ㄈㄨˊ",
-      "朋": "ㄆㄥˊ", "友": "ㄧㄡˇ", "長": "ㄓㄤˇ", "收": "ㄕㄡ", "封": "ㄈㄥ", "信": "ㄒㄧㄣˋ", "棒": "ㄅㄤˋ"
-    };
+    const FIXED_EMAIL_DOMAIN = "@student.laps.tyc.edu.tw";
 
     const VALUE_ZH_MAP = {
       six: "六歲", seven: "七歲", eight: "八歲", nine: "九歲",
       snow: "雪", dogs: "小狗", cats: "小貓", apples: "蘋果", cookies: "餅乾", fish: "小魚", stars: "星星", music: "音樂",
       "teddy bear": "泰迪熊", robot: "機器人", ball: "球", train: "火車", "coloring book": "著色本", "toy rocket": "玩具火箭", puzzle: "拼圖", doll: "玩偶",
+      "remote control parrot": "鸚鵡機器人", "treehouse&water slide": "樹屋滑水道", "shoes on springs": "飛天彈跳鞋", "detective's briefcase": "小小偵探玩具組", "bedroom-tidying robot": "愛打掃的機器人",
       good: "乖巧", helpful: "樂於助人", kind: "善良", polite: "有禮貌", curious: "愛探險", brave: "勇敢",
       bike: "腳踏車", book: "故事書", "board game": "桌遊", watch: "手錶", telescope: "望遠鏡", "roller skates": "直排輪",
       mom: "媽媽", dad: "爸爸", brother: "哥哥/弟弟", sister: "姊姊/妹妹", grandma: "奶奶/阿嬤", grandpa: "爺爺/阿公",
@@ -661,7 +653,7 @@
       ],
       grades: {
         low: {
-          defaultZhuyin: true,
+          label: "低年級 (1~2)",
           lines: [
             { segments: [{ text: "Dear Santa," }], zh: "親愛的聖誕老公公：" },
             { segments: [{ text: "I am" }], blankId: "age", afterSegments: [{ text: "years old." }], zh: "我今年幾歲。" },
@@ -673,8 +665,8 @@
             age: [
               { value: "six", label: "🎈 six", zh: "六歲" },
               { value: "seven", label: "🧸 seven", zh: "七歲" },
-              { value: "eight", label: "⭐ eight", zh: "八歲" },
-              { value: "nine", label: "❄️ nine", zh: "九歲" }
+              { value: "eight", label": "⭐ eight", zh: "八歲" },
+              { value: "nine", label": "❄️ nine", zh: "九歲" }
             ],
             like: [
               { value: "snow", label: "❄️ snow", zh: "雪" },
@@ -683,8 +675,11 @@
             ],
             gift: [
               { value: "teddy bear", label: "🧸 teddy bear", zh: "泰迪熊" },
-              { value: "robot", label: "🤖 robot", zh: "機器人" },
-              { value: "ball", label: "⚽ ball", zh: "球" }
+              { value: "remote control parrot", label: "🦜 remote control parrot", zh: "鸚鵡機器人" },
+              { value: "treehouse&water slide", label: "🛝 treehouse&water slide", zh: "樹屋滑水道" },
+              { value: "shoes on springs", label: "👟 shoes on springs", zh: "飛天彈跳鞋" },
+              { value: "detective's briefcase", label: "🕵️ detective's briefcase", zh: "小小偵探玩具組" },
+              { value: "bedroom-tidying robot", label: "🧹 bedroom-tidying robot", zh: "愛打掃的機器人" }
             ]
           }
         }
@@ -694,19 +689,22 @@
 
     let DB = FALLBACK_DATA;
     let showZh = true;
-    let showZhuyin = true;
     let showSnow = true;
     let c2eChallenge = false;
     let replyMaskEnglish = false;
     let revealedOptions = {};
-    let santaVoiceStyle = "deep";
+    // 三種可明顯區分的聖誕老人聲線模式：deep（低沉男聲）、warm（溫和男聲）、jolly（歡樂宏亮聲）
+    const VOICE_MODES = ["deep", "warm", "jolly"];
+    let santaVoiceIndex = 0;
     let cachedVoices = [];
+    let audioCtx = null;
     const imageCache = new Map();
 
     const state = {
       studentClass: "",
       studentSeat: "",
       studentName: "",
+      studentEmail: "",
       gradeGroup: "low",
       cardStyle: "ocean-adventure",
       activeBlank: null,
@@ -716,6 +714,23 @@
       studentLetterPlain: "",
       santaReplyPlain: ""
     };
+
+    function isQuestionText(text) {
+      const t = (text || "").trim();
+      if (!t) return false;
+      if (/[?？]$/.test(t)) return true;
+      return /^(can|could|would|will|do|does|did|is|are|am|was|were|have|has|how|what|where|when|why|which|who) /i.test(t);
+    }
+
+    function ensureQuestionMark(text, isQuestionLine = false) {
+      const t = (text || "").trim();
+      if (!t) return "";
+      if (/[?？]$/.test(t)) return t.replace(/？$/, "?");
+      if (isQuestionLine || isQuestionText(t)) {
+        return t.replace(/[.。!！]+$/, "") + "?";
+      }
+      return t;
+    }
 
     function initSnowEffect() {
       const layer = document.getElementById("snowLayer");
@@ -755,22 +770,19 @@
     }
 
     function setBgmVolume(val) {
-      const audio = document.getElementById("bgmAudio");
-      audio.volume = Math.max(0, Math.min(1, Number(val)));
+      document.getElementById("bgmAudio").volume = Math.max(0, Math.min(1, Number(val)));
     }
 
     async function toggleBgm() {
       const audio = document.getElementById("bgmAudio");
       const btn = document.getElementById("musicBtn");
       const info = document.getElementById("musicStatusText");
-
       if (!audio.paused) {
         audio.pause();
         btn.textContent = "▶️ 播放音樂";
         info.textContent = "🎵 背景聖誕音樂：已暫停";
         return;
       }
-
       try {
         await audio.play();
         btn.textContent = "⏸️ 暫停音樂";
@@ -781,37 +793,63 @@
       }
     }
 
-    function toZhRubyHtml(text) {
-      if (!text) return "";
-      return Array.from(text).map(ch => {
-        const rt = ZH_RUBY_MAP[ch];
-        return rt ? `<ruby>${ch}<rt>${rt}</rt></ruby>` : ch;
-      }).join("");
-    }
-
     function loadVoices() {
       if (!("speechSynthesis" in window)) return;
       cachedVoices = window.speechSynthesis.getVoices() || [];
     }
 
-    function pickMaleEnglishVoice() {
+    function pickEnglishVoices() {
       if (!cachedVoices.length) loadVoices();
       const enVoices = cachedVoices.filter(v => (v.lang || "").toLowerCase().startsWith("en"));
-      const preferredNames = [
-        "daniel", "arthur", "aaron", "alex", "oliver", "fred", "jorge",
-        "google uk english male", "microsoft guy", "microsoft ryan", "male"
-      ];
-      for (const keyword of preferredNames) {
-        const found = enVoices.find(v => (v.name || "").toLowerCase().includes(keyword));
-        if (found) return found;
+      const maleKeywords = ["daniel", "arthur", "aaron", "alex", "oliver", "fred", "jorge", "guy", "ryan", "male"];
+      const males = enVoices.filter(v => maleKeywords.some(k => (v.name || "").toLowerCase().includes(k)));
+      const uk = enVoices.find(v => (v.lang || "").toLowerCase().includes("gb"));
+      const au = enVoices.find(v => (v.lang || "").toLowerCase().includes("au"));
+      const us = enVoices.find(v => (v.lang || "").toLowerCase().includes("us"));
+      return {
+        deep: males[0] || uk || enVoices[0] || null,
+        warm: males[1] || au || us || enVoices[0] || null,
+        jolly: us || males[males.length - 1] || enVoices[0] || null
+      };
+    }
+
+    function getSantaVoiceConfig() {
+      const mode = VOICE_MODES[santaVoiceIndex % VOICE_MODES.length];
+      const pool = pickEnglishVoices();
+      if (mode === "deep") {
+        return { mode, label: "低沉男聲", voice: pool.deep, pitch: 0.45, rate: 0.78, lang: (pool.deep && pool.deep.lang) || "en-GB" };
       }
-      return enVoices[0] || null;
+      if (mode === "warm") {
+        return { mode, label: "溫和男聲", voice: pool.warm, pitch: 1.0, rate: 0.96, lang: (pool.warm && pool.warm.lang) || "en-US" };
+      }
+      return { mode, label: "歡樂宏亮聲", voice: pool.jolly, pitch: 1.45, rate: 1.15, lang: (pool.jolly && pool.jolly.lang) || "en-US" };
+    }
+
+    function playSantaChime(mode) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = mode === "deep" ? "triangle" : (mode === "warm" ? "sine" : "square");
+        const freq = mode === "deep" ? 140 : (mode === "warm" ? 260 : 390);
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (_) {}
     }
 
     function toggleSantaVoiceMode() {
-      santaVoiceStyle = santaVoiceStyle === "deep" ? "warm" : "deep";
-      document.getElementById("santaVoiceBtn").textContent =
-        santaVoiceStyle === "deep" ? "🎙️ 聖誕聲線：低沉男聲" : "🎙️ 聖誕聲線：溫和男聲";
+      santaVoiceIndex = (santaVoiceIndex + 1) % VOICE_MODES.length;
+      const cfg = getSantaVoiceConfig();
+      document.getElementById("santaVoiceBtn").textContent = `🎙️ 聖誕聲線：${cfg.label}`;
+      playSantaChime(cfg.mode);
       speakSantaReply();
     }
 
@@ -838,18 +876,23 @@
       renderCardSelector();
       bindGradeCards();
       bindRequiredInputs();
-      syncZhuyinBody();
     }
 
     function bindRequiredInputs() {
       const fields = [
         document.getElementById("classInput"),
         document.getElementById("seatInput"),
-        document.getElementById("nameInput")
+        document.getElementById("nameInput"),
+        document.getElementById("emailPrefixInput")
       ];
       fields.forEach(input => {
         input.addEventListener("input", () => {
-          if (input.value.trim()) input.classList.remove("invalid");
+          if (input.id === "emailPrefixInput") {
+            input.value = input.value.replace(/@.*$/, "").trim();
+            if (input.value) document.getElementById("emailWrap").classList.remove("invalid");
+          } else if (input.value.trim()) {
+            input.classList.remove("invalid");
+          }
         });
       });
     }
@@ -858,27 +901,24 @@
       const classInput = document.getElementById("classInput");
       const seatInput = document.getElementById("seatInput");
       const nameInput = document.getElementById("nameInput");
+      const emailPrefixInput = document.getElementById("emailPrefixInput");
+      const emailWrap = document.getElementById("emailWrap");
 
       const classVal = classInput.value.trim();
       const seatVal = seatInput.value.trim();
       const nameVal = nameInput.value.trim();
+      const emailPrefixVal = emailPrefixInput.value.replace(/@.*$/, "").trim();
 
       const missing = [];
-      [
-        { el: classInput, val: classVal, label: "班級" },
-        { el: seatInput, val: seatVal, label: "座號" },
-        { el: nameInput, val: nameVal, label: "名字" }
-      ].forEach(item => {
-        if (!item.val) {
-          item.el.classList.add("invalid");
-          missing.push(item.label);
-        } else {
-          item.el.classList.remove("invalid");
-        }
-      });
+      if (!classVal) { classInput.classList.add("invalid"); missing.push("班級"); } else classInput.classList.remove("invalid");
+      if (!seatVal) { seatInput.classList.add("invalid"); missing.push("座號"); } else seatInput.classList.remove("invalid");
+      if (!nameVal) { nameInput.classList.add("invalid"); missing.push("名字"); } else nameInput.classList.remove("invalid");
+      if (!emailPrefixVal) { emailWrap.classList.add("invalid"); missing.push("學校信箱帳號"); } else emailWrap.classList.remove("invalid");
 
       if (missing.length > 0 && !allowTestFallback) {
-        const firstInvalid = [classInput, seatInput, nameInput].find(el => el.classList.contains("invalid"));
+        const firstInvalid = [classInput, seatInput, nameInput, emailPrefixInput].find(el =>
+          el.classList.contains("invalid") || (el.id === "emailPrefixInput" && emailWrap.classList.contains("invalid"))
+        );
         if (firstInvalid) {
           firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
           firstInvalid.focus();
@@ -890,6 +930,7 @@
       state.studentClass = classVal || "TEST";
       state.studentSeat = seatVal || "00";
       state.studentName = nameVal || "TestUser";
+      state.studentEmail = emailPrefixVal ? `${emailPrefixVal}${FIXED_EMAIL_DOMAIN}` : "";
       return true;
     }
 
@@ -991,16 +1032,6 @@
       return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
 
-    function syncZhuyinBody() {
-      document.body.classList.toggle("show-zhuyin", showZhuyin);
-      document.getElementById("zhuyinBtn").classList.toggle("active", showZhuyin);
-    }
-
-    function toggleZhuyin() {
-      showZhuyin = !showZhuyin;
-      syncZhuyinBody();
-    }
-
     function toggleZh() {
       showZh = !showZh;
       document.getElementById("zhBtn").classList.toggle("active", showZh);
@@ -1021,9 +1052,7 @@
         showZh = true;
         document.getElementById("zhBtn").classList.add("active");
       }
-      if (!c2eChallenge) {
-        replyMaskEnglish = false;
-      }
+      if (!c2eChallenge) replyMaskEnglish = false;
       syncC2EControls();
       renderPicker();
       updateC2EPrompt();
@@ -1064,9 +1093,6 @@
         });
       });
 
-      showZhuyin = Boolean(gradeData.defaultZhuyin);
-      syncZhuyinBody();
-
       document.getElementById("studentBadge").textContent = `${state.studentClass}-${state.studentSeat} ${state.studentName}`;
       await syncAllCardThemes();
 
@@ -1079,7 +1105,7 @@
       document.getElementById("replyC2EBox").classList.add("hidden");
       document.getElementById("letterView").classList.remove("hidden");
       syncC2EControls();
-      setStatus("點選黃色填空更換選項；注音只會顯示在中文上。");
+      setStatus(`已記錄信箱：${state.studentEmail}；點選黃色填空更換選項。`);
     }
 
     function renderLetterLines() {
@@ -1095,11 +1121,13 @@
         en.className = "en-line";
         en.innerHTML = renderPlainSegments(line.segments);
 
+        const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
         [line.blankId, line.blankId2].filter(Boolean).forEach((blankId, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "blank-btn" + (state.activeBlank === blankId ? " selected" : "");
-          btn.textContent = state.answers[blankId] || "?";
+          const rawVal = state.answers[blankId] || "?";
+          btn.textContent = blankId === "question" ? ensureQuestionMark(rawVal, true) : rawVal;
           btn.onclick = () => {
             state.activeBlank = blankId;
             renderLetterLines();
@@ -1116,7 +1144,8 @@
 
         const zh = document.createElement("div");
         zh.className = "zh-line" + (showZh && line.zh ? "" : " hidden");
-        zh.innerHTML = toZhRubyHtml(line.zh || "");
+        const zhText = isQLine && !(line.zh || "").endsWith("？") ? `${line.zh || ""}？` : (line.zh || "");
+        zh.textContent = zhText;
 
         row.appendChild(en);
         row.appendChild(zh);
@@ -1140,16 +1169,16 @@
         const card = document.createElement("div");
         card.className = "option-card" + (state.answers[state.activeBlank] === opt.value ? " active" : "");
 
-        const zhHtml = toZhRubyHtml(opt.zh || opt.label);
+        const displayVal = state.activeBlank === "question" ? ensureQuestionMark(opt.value, true) : opt.value;
         const enHtml = isRevealed
-          ? `<div class="option-en">${opt.value}</div>`
+          ? `<div class="option-en">${displayVal}</div>`
           : `<div class="option-en masked">點選揭曉英文</div>`;
 
-        card.innerHTML = `<div style="font-size:16px;line-height:2.0;">${zhHtml}</div>${enHtml}`;
+        card.innerHTML = `<div style="font-size:15px;">${opt.zh || opt.label}</div>${enHtml}`;
         card.onclick = () => {
           revealedOptions[key] = true;
           state.answers[state.activeBlank] = opt.value;
-          speakText(opt.value, { pitch: 1.0, rate: 0.92 });
+          speakText(displayVal, { pitch: 1.0, rate: 0.92 });
           renderLetterLines();
           renderPicker();
           updateC2EPrompt();
@@ -1162,14 +1191,15 @@
       const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
       const opts = (gradeData.options && gradeData.options[state.activeBlank]) || [];
       const current = opts.find(o => o.value === state.answers[state.activeBlank]);
-      document.getElementById("c2ePrompt").innerHTML = current
-        ? `中翻英挑戰：${toZhRubyHtml(current.zh || "")} ➔ 英文「${current.value}」`
+      const displayVal = current ? (state.activeBlank === "question" ? ensureQuestionMark(current.value, true) : current.value) : "";
+      document.getElementById("c2ePrompt").textContent = current
+        ? `中翻英挑戰：${current.zh || ""} ➔ 英文「${displayVal}」`
         : "中翻英挑戰：請選擇填空";
     }
 
     function speakActiveAnswer() {
       const val = state.answers[state.activeBlank];
-      if (val) speakText(val, { pitch: 1.0, rate: 0.92 });
+      if (val) speakText(state.activeBlank === "question" ? ensureQuestionMark(val, true) : val, { pitch: 1.0, rate: 0.92 });
     }
 
     function getOptionZh(blankId, value) {
@@ -1189,12 +1219,15 @@
         if (line.blankId) parts.push(state.answers[line.blankId] || "___");
         (line.afterSegments || []).forEach(s => parts.push(s.text));
         if (line.blankId2) parts.push(state.answers[line.blankId2] || "___");
-        const en = parts.join(" ").replace(/\s+([.,!?])/g, "$1");
+        let en = parts.join(" ").replace(/\s+([.,!?])/g, "$1");
+        const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
+        en = ensureQuestionMark(en, isQLine);
 
         let zh = line.zh || "";
         if (line.blankId) zh = zh.replace("……", getOptionZh(line.blankId, state.answers[line.blankId]));
         if (line.blankId2) zh = zh.replace("……", getOptionZh(line.blankId2, state.answers[line.blankId2]));
-        if (line.blankId === "question") zh = `我想問：${getOptionZh("question", state.answers.question)}`;
+        if (line.blankId === "question") zh = ensureQuestionMark(`我想問：${getOptionZh("question", state.answers.question)}`, true);
+        else if (isQLine && !zh.endsWith("？")) zh = `${zh}？`;
         return { en, zh };
       });
       pairs.push({ en: `Love, ${state.studentName}`, zh: `敬上，${state.studentName}` });
@@ -1205,10 +1238,7 @@
       const a = state.answers;
       const pairs = [
         { en: `Dear ${state.studentName},`, zh: `親愛的 ${state.studentName}：` },
-        {
-          en: `Ho ho ho! Thank you for your letter from Long-An Elementary School.`,
-          zh: `呵呵呵！謝謝你從龍安國小寄來的信。`
-        }
+        { en: `Ho ho ho! Thank you for your letter from Long-An Elementary School.`, zh: `呵呵呵！謝謝你從龍安國小寄來的信。` }
       ];
 
       if (state.gradeGroup === "low") {
@@ -1240,16 +1270,22 @@
         });
       }
 
-      const q = a.question || "";
+      const q = (a.question || "").toLowerCase();
       let qReplyEn = "Keep asking great questions and stay curious!";
       let qReplyZh = "請繼續提出很棒的問題，保持好奇心！";
-      if (q.includes("reindeer")) {
+      if (q.includes("sun") || q.includes("north pole now")) {
+        qReplyEn = "Yes! During polar night around December, the sun stays below the horizon at the North Pole.";
+        qReplyZh = "沒錯！十二月前後正值極夜，北極的太陽會留在海平線以下。";
+      } else if (q.includes("rudolph") || q.includes("nose")) {
+        qReplyEn = "Yes, Rudolph's nose really glows bright red like a warm lantern in the blizzard!";
+        qReplyZh = "真的！魯道夫的鼻子在暴風雪中就像溫暖的燈籠一樣發亮！";
+      } else if (q.includes("reindeer")) {
         qReplyEn = "My reindeer are doing great! Rudolph is ready to fly.";
         qReplyZh = "我的麋鹿都很好！魯道夫準備好飛了。";
       } else if (q.includes("cold")) {
         qReplyEn = "Yes, it is very snowy and cold at the North Pole!";
         qReplyZh = "沒錯，北極下著大雪而且很冷！";
-      } else if (q.includes("Christmas Eve")) {
+      } else if (q.includes("christmas eve")) {
         qReplyEn = "I love warm milk and chocolate chip cookies on Christmas Eve!";
         qReplyZh = "我最喜歡平安夜的溫牛奶與巧克力餅乾了！";
       } else if (q.includes("sleigh")) {
@@ -1283,7 +1319,7 @@
         return `
           <div class="bilingual-item">
             <div class="${enClass}">${enText}</div>
-            <div class="${zhClass}">${toZhRubyHtml(p.zh || "")}</div>
+            <div class="${zhClass}">${p.zh || ""}</div>
           </div>
         `;
       }).join("");
@@ -1298,19 +1334,25 @@
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
-      utter.rate = options.rate || 0.92;
-      utter.pitch = options.pitch || 1.0;
+      utter.lang = options.lang || "en-US";
+      utter.rate = options.rate ?? 0.92;
+      utter.pitch = options.pitch ?? 1.0;
       if (options.voice) utter.voice = options.voice;
       window.speechSynthesis.speak(utter);
     }
 
-    function speakLetter() { speakText(state.studentLetterPlain || buildStudentPairs().map(p => p.en).join(" "), { pitch: 1.0, rate: 0.92 }); }
+    function speakLetter() {
+      speakText(state.studentLetterPlain || buildStudentPairs().map(p => p.en).join(" "), { pitch: 1.0, rate: 0.92 });
+    }
+
     function speakSantaReply() {
-      const maleVoice = pickMaleEnglishVoice();
-      const pitch = santaVoiceStyle === "deep" ? 0.82 : 0.94;
-      const rate = santaVoiceStyle === "deep" ? 0.88 : 0.94;
-      speakText(state.santaReplyPlain || buildSantaDynamicPairs().map(p => p.en).join(" "), { voice: maleVoice, pitch, rate });
+      const cfg = getSantaVoiceConfig();
+      speakText(state.santaReplyPlain || buildSantaDynamicPairs().map(p => p.en).join(" "), {
+        voice: cfg.voice,
+        lang: cfg.lang,
+        pitch: cfg.pitch,
+        rate: cfg.rate
+      });
     }
 
     function listenStudent() {
@@ -1346,8 +1388,10 @@
 
       state.studentPairs = buildStudentPairs();
       state.santaPairs = buildSantaDynamicPairs();
-      state.studentLetterPlain = state.studentPairs.map(p => p.en).join("\n");
-      state.santaReplyPlain = state.santaPairs.map(p => p.en).join("\n");
+      state.studentLetterPlain = state.studentPairs.map(p => p.en).join("
+");
+      state.santaReplyPlain = state.santaPairs.map(p => p.en).join("
+");
       replyMaskEnglish = false;
 
       document.getElementById("finalSchoolTag").textContent = `龍安國小 ${state.studentClass}-${state.studentSeat}`;
@@ -1421,7 +1465,7 @@
 
     async function sendToGas(isTest) {
       if (!validateStudentInfo(isTest)) return;
-      setStatus(isTest ? "⏳ 正在測試後台連線..." : "⏳ 正在將雙信畫面回傳到龍安國小雲端硬碟...");
+      setStatus(isTest ? "⏳ 正在測試後台連線..." : `⏳ 正在回傳雲端硬碟並寄信給 ${state.studentEmail}...`);
 
       let imageBase64 = "";
       if (isTest) {
@@ -1444,6 +1488,9 @@
         studentClass: state.studentClass,
         studentSeat: state.studentSeat,
         studentName: state.studentName,
+        studentEmail: state.studentEmail,
+        recipientEmail: state.studentEmail,
+        sendEmail: !isTest && Boolean(state.studentEmail),
         gradeGroup: state.gradeGroup,
         cardStyle: state.cardStyle,
         studentLetter: isTest ? "Connection test letter" : state.studentLetterPlain,
@@ -1460,7 +1507,8 @@
         });
         const result = await res.json();
         if (result.status === "success") {
-          setStatus(`🎉 回傳成功！已存入雲端硬碟：${result.fileUrl ? `<a href="${result.fileUrl}" target="_blank">開啟圖片</a>` : "完成"}`);
+          const mailNote = !isTest && state.studentEmail ? `，並已寄信至 ${state.studentEmail}` : "";
+          setStatus(`🎉 回傳成功${mailNote}！${result.fileUrl ? `<a href="${result.fileUrl}" target="_blank">開啟圖片</a>` : ""}`);
         } else {
           setStatus("❌ 後台回傳錯誤：" + result.message);
         }
@@ -1472,7 +1520,7 @@
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: bodyStr
           });
-          setStatus("⚠️ 瀏覽器擋住回應讀取，已改用備援送出；請到雲端硬碟與試算表確認是否收到。");
+          setStatus(`⚠️ 瀏覽器擋住回應讀取，已改用備援送出（收件人：${state.studentEmail || "測試"}）；請至雲端硬碟與信箱確認。`);
         } catch (fallbackErr) {
           setStatus("❌ 回傳失敗，請確認 GAS 部署權限為「所有人」：" + fallbackErr.message);
         }
