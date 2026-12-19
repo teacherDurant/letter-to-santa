@@ -44,206 +44,644 @@
   "grades": {
     "low": {
       "label": "低年級 (1~2)",
-      "defaultZhuyin": true,
       "lines": [
         {
           "segments": [
-            { "text": "Dear", "rt": "ㄉㄧㄦ" },
-            { "text": "Santa,", "rt": "ㄙㄢˋ ㄊㄚˋ" }
+            {
+              "text": "Dear Santa,"
+            }
           ],
           "zh": "親愛的聖誕老公公："
         },
         {
           "segments": [
-            { "text": "I", "rt": "ㄞ" },
-            { "text": "am", "rt": "ㄝ姆" }
+            {
+              "text": "I am"
+            }
           ],
           "blankId": "age",
           "afterSegments": [
-            { "text": "years", "rt": "ㄧ兒ㄗ" },
-            { "text": "old.", "rt": "歐ㄉˋ" }
+            {
+              "text": "years old."
+            }
           ],
           "zh": "我今年幾歲。"
         },
         {
           "segments": [
-            { "text": "I", "rt": "ㄞ" },
-            { "text": "like", "rt": "ㄌㄞˋ ㄎㄜ" }
+            {
+              "text": "I like"
+            }
           ],
           "blankId": "like",
-          "afterSegments": [{ "text": ".", "rt": "" }],
+          "afterSegments": [
+            {
+              "text": "."
+            }
+          ],
           "zh": "我喜歡……。"
         },
         {
           "segments": [
-            { "text": "I", "rt": "ㄞ" },
-            { "text": "want", "rt": "ㄨㄢˋ ㄊㄜ" },
-            { "text": "a", "rt": "ㄚ" }
+            {
+              "text": "I want a"
+            }
           ],
           "blankId": "gift",
-          "afterSegments": [{ "text": ".", "rt": "" }],
+          "afterSegments": [
+            {
+              "text": "."
+            }
+          ],
           "zh": "我想要一個……。"
         },
         {
           "segments": [
-            { "text": "Merry", "rt": "ㄇㄝˋ ㄌㄧ" },
-            { "text": "Christmas!", "rt": "ㄎㄌㄧˋ ㄙˋ ㄇㄚˋ ㄙ" }
+            {
+              "text": "Merry Christmas!"
+            }
           ],
           "zh": "聖誕快樂！"
         }
       ],
       "options": {
         "age": [
-          { "value": "six", "label": "🎈 six", "zh": "六歲", "rt": "ㄙㄧˋ ㄎㄙˋ" },
-          { "value": "seven", "label": "🧸 seven", "zh": "七歲", "rt": "ㄙㄝˋ ㄨㄣ" },
-          { "value": "eight", "label": "⭐ eight", "zh": "八歲", "rt": "ㄟˋ ㄊㄜ" },
-          { "value": "nine", "label": "❄️ nine", "zh": "九歲", "rt": "ㄋㄞˋ ㄣ" }
+          {
+            "value": "six",
+            "label": "🎈 six",
+            "zh": "六歲"
+          },
+          {
+            "value": "seven",
+            "label": "🧸 seven",
+            "zh": "七歲"
+          },
+          {
+            "value": "eight",
+            "label": "⭐ eight",
+            "zh": "八歲"
+          },
+          {
+            "value": "nine",
+            "label": "❄️ nine",
+            "zh": "九歲"
+          }
         ],
         "like": [
-          { "value": "snow", "label": "❄️ snow", "zh": "雪", "rt": "ㄙㄋㄡˋ" },
-          { "value": "dogs", "label": "🐶 dogs", "zh": "小狗", "rt": "ㄉㄡˋ ㄍㄗˋ" },
-          { "value": "cats", "label": "🐱 cats", "zh": "小貓", "rt": "ㄎㄝˋ ㄊㄗˋ" },
-          { "value": "apples", "label": "🍎 apples", "zh": "蘋果", "rt": "ㄝˋ ㄆㄜㄌㄗˋ" },
-          { "value": "cookies", "label": "🍪 cookies", "zh": "餅乾", "rt": "ㄎㄨˋ ㄎㄧㄗˋ" },
-          { "value": "fish", "label": "🐟 fish", "zh": "小魚", "rt": "ㄈㄧˋ ㄕ" },
-          { "value": "stars", "label": "🌟 stars", "zh": "星星", "rt": "ㄙㄊㄚˋ ㄦㄗˋ" },
-          { "value": "music", "label": "🎵 music", "zh": "音樂", "rt": "ㄇㄧˋ ㄡˋ ㄗㄧˋ ㄎㄜ" }
+          {
+            "value": "snow",
+            "label": "❄️ snow",
+            "zh": "雪"
+          },
+          {
+            "value": "dogs",
+            "label": "🐶 dogs",
+            "zh": "小狗"
+          },
+          {
+            "value": "cats",
+            "label": "🐱 cats",
+            "zh": "小貓"
+          },
+          {
+            "value": "apples",
+            "label": "🍎 apples",
+            "zh": "蘋果"
+          },
+          {
+            "value": "cookies",
+            "label": "🍪 cookies",
+            "zh": "餅乾"
+          },
+          {
+            "value": "fish",
+            "label": "🐟 fish",
+            "zh": "小魚"
+          },
+          {
+            "value": "stars",
+            "label": "🌟 stars",
+            "zh": "星星"
+          },
+          {
+            "value": "music",
+            "label": "🎵 music",
+            "zh": "音樂"
+          }
         ],
         "gift": [
-          { "value": "teddy bear", "label": "🧸 teddy bear", "zh": "泰迪熊", "rt": "ㄊㄝˋ ㄉㄧ ㄅㄝˋ ㄦ" },
-          { "value": "robot", "label": "🤖 robot", "zh": "機器人", "rt": "ㄌㄡˋ ㄅㄚˋ ㄊㄜ" },
-          { "value": "ball", "label": "⚽ ball", "zh": "球", "rt": "ㄅㄡˋ ㄌㄜ" },
-          { "value": "train", "label": "🚂 train", "zh": "火車", "rt": "ㄊㄌㄟˋ ㄣ" },
-          { "value": "coloring book", "label": "🖍️ coloring book", "zh": "著色本", "rt": "ㄎㄚˋ ㄌㄜㄌㄧㄥ ㄅㄨˋ ㄎㄜ" },
-          { "value": "toy rocket", "label": "🚀 toy rocket", "zh": "玩具火箭", "rt": "ㄊㄡˋ ㄧ ㄌㄚˋ ㄎㄧˋ ㄊㄜ" },
-          { "value": "puzzle", "label": "🧩 puzzle", "zh": "拼圖", "rt": "ㄆㄚˋ ㄗㄜㄌ" },
-          { "value": "doll", "label": "🪆 doll", "zh": "玩偶", "rt": "ㄉㄚˋ ㄌㄜ" }
+          {
+            "value": "teddy bear",
+            "label": "🧸 teddy bear",
+            "zh": "泰迪熊"
+          },
+          {
+            "value": "robot",
+            "label": "🤖 robot",
+            "zh": "機器人"
+          },
+          {
+            "value": "ball",
+            "label": "⚽ ball",
+            "zh": "球"
+          },
+          {
+            "value": "train",
+            "label": "🚂 train",
+            "zh": "火車"
+          },
+          {
+            "value": "coloring book",
+            "label": "🖍️ coloring book",
+            "zh": "著色本"
+          },
+          {
+            "value": "toy rocket",
+            "label": "🚀 toy rocket",
+            "zh": "玩具火箭"
+          },
+          {
+            "value": "puzzle",
+            "label": "🧩 puzzle",
+            "zh": "拼圖"
+          },
+          {
+            "value": "doll",
+            "label": "🪆 doll",
+            "zh": "玩偶"
+          },
+          {
+            "value": "remote control parrot",
+            "label": "🦜 remote control parrot",
+            "zh": "鸚鵡機器人"
+          },
+          {
+            "value": "treehouse&water slide",
+            "label": "🛝 treehouse&water slide",
+            "zh": "樹屋滑水道"
+          },
+          {
+            "value": "shoes on springs",
+            "label": "👟 shoes on springs",
+            "zh": "飛天彈跳鞋"
+          },
+          {
+            "value": "detective's briefcase",
+            "label": "🕵️ detective's briefcase",
+            "zh": "小小偵探玩具組"
+          },
+          {
+            "value": "bedroom-tidying robot",
+            "label": "🧹 bedroom-tidying robot",
+            "zh": "愛打掃的機器人"
+          }
         ]
       }
     },
     "mid": {
       "label": "中年級 (3~4)",
-      "defaultZhuyin": false,
       "lines": [
         {
-          "segments": [{ "text": "Dear Santa,", "rt": "ㄉㄧㄦ ㄙㄢˋ ㄊㄚˋ" }],
+          "segments": [
+            {
+              "text": "Dear Santa,"
+            }
+          ],
           "zh": "親愛的聖誕老公公："
         },
         {
-          "segments": [{ "text": "I am a", "rt": "ㄞ ㄝ姆 ㄚ" }],
+          "segments": [
+            {
+              "text": "I am a"
+            }
+          ],
           "blankId": "trait",
-          "afterSegments": [{ "text": "kid.", "rt": "ㄎㄧˋ ㄉㄜ" }],
+          "afterSegments": [
+            {
+              "text": "kid."
+            }
+          ],
           "zh": "我是個……的孩子。"
         },
         {
-          "segments": [{ "text": "I want a", "rt": "ㄞ ㄨㄢˋ ㄊㄜ ㄚ" }],
+          "segments": [
+            {
+              "text": "I want a"
+            }
+          ],
           "blankId": "gift",
-          "afterSegments": [{ "text": "for Christmas.", "rt": "ㄈㄛˋ ㄦ ㄎㄌㄧˋ ㄙˋ ㄇㄚˋ ㄙ" }],
+          "afterSegments": [
+            {
+              "text": "for Christmas."
+            }
+          ],
           "zh": "我想要……當聖誕禮物。"
         },
         {
-          "segments": [{ "text": "Can you bring my", "rt": "ㄎㄢ ㄧㄡ ㄅㄌㄧㄥ ㄇㄞ" }],
+          "segments": [
+            {
+              "text": "Can you bring my"
+            }
+          ],
           "blankId": "family",
-          "afterSegments": [{ "text": "a", "rt": "ㄚ" }],
+          "afterSegments": [
+            {
+              "text": "a"
+            }
+          ],
           "blankId2": "familyGift",
           "zh": "你可以帶……給我的……嗎？"
         },
         {
           "segments": [],
           "blankId": "question",
-          "zh": "想問聖誕老公公的問題"
+          "zh": "想問聖誕老公公的問題？"
         }
       ],
       "options": {
         "trait": [
-          { "value": "good", "label": "🌟 good", "zh": "乖巧的", "rt": "ㄍㄨˋ ㄉㄜ" },
-          { "value": "helpful", "label": "🤝 helpful", "zh": "樂於助人的", "rt": "ㄏㄝˋ ㄌㄆㄈㄜㄌ" },
-          { "value": "kind", "label": "💛 kind", "zh": "善良的", "rt": "ㄎㄞˋ ㄣㄉㄜ" },
-          { "value": "polite", "label": "🙏 polite", "zh": "有禮貌的", "rt": "ㄆㄜˋ ㄌㄞˋ ㄊㄜ" },
-          { "value": "curious", "label": "🔍 curious", "zh": "愛探險的", "rt": "ㄎㄧˋ ㄡㄌㄧˋ ㄜㄙ" },
-          { "value": "brave", "label": "🦁 brave", "zh": "勇敢的", "rt": "ㄅㄌㄟˋ ㄈ" }
+          {
+            "value": "good",
+            "label": "🌟 good",
+            "zh": "乖巧的"
+          },
+          {
+            "value": "helpful",
+            "label": "🤝 helpful",
+            "zh": "樂於助人的"
+          },
+          {
+            "value": "kind",
+            "label": "💛 kind",
+            "zh": "善良的"
+          },
+          {
+            "value": "polite",
+            "label": "🙏 polite",
+            "zh": "有禮貌的"
+          },
+          {
+            "value": "curious",
+            "label": "🔍 curious",
+            "zh": "愛探險的"
+          },
+          {
+            "value": "brave",
+            "label": "🦁 brave",
+            "zh": "勇敢的"
+          }
         ],
         "gift": [
-          { "value": "bike", "label": "🚲 bike", "zh": "腳踏車", "rt": "ㄅㄞˋ ㄎㄜ" },
-          { "value": "book", "label": "📚 book", "zh": "故事書", "rt": "ㄅㄨˋ ㄎㄜ" },
-          { "value": "puzzle", "label": "🧩 puzzle", "zh": "拼圖", "rt": "ㄆㄚˋ ㄗㄜㄌ" },
-          { "value": "board game", "label": "🎲 board game", "zh": "桌遊", "rt": "ㄅㄡˋ ㄦㄉ ㄍㄟˋ ㄇ" },
-          { "value": "watch", "label": "⌚ watch", "zh": "手錶", "rt": "ㄨㄚˋ ㄔ" },
-          { "value": "telescope", "label": "🔭 telescope", "zh": "望遠鏡", "rt": "ㄊㄝˋ ㄌㄜㄙㄎㄡˋ ㄆㄜ" },
-          { "value": "roller skates", "label": "🛼 roller skates", "zh": "直排輪", "rt": "ㄌㄡˋ ㄌㄜㄦ ㄙㄎㄟˋ ㄊㄙˋ" }
+          {
+            "value": "bike",
+            "label": "🚲 bike",
+            "zh": "腳踏車"
+          },
+          {
+            "value": "book",
+            "label": "📚 book",
+            "zh": "故事書"
+          },
+          {
+            "value": "puzzle",
+            "label": "🧩 puzzle",
+            "zh": "拼圖"
+          },
+          {
+            "value": "board game",
+            "label": "🎲 board game",
+            "zh": "桌遊"
+          },
+          {
+            "value": "watch",
+            "label": "⌚ watch",
+            "zh": "手錶"
+          },
+          {
+            "value": "telescope",
+            "label": "🔭 telescope",
+            "zh": "望遠鏡"
+          },
+          {
+            "value": "roller skates",
+            "label": "🛼 roller skates",
+            "zh": "直排輪"
+          },
+          {
+            "value": "remote control parrot",
+            "label": "🦜 remote control parrot",
+            "zh": "鸚鵡機器人"
+          },
+          {
+            "value": "treehouse&water slide",
+            "label": "🛝 treehouse&water slide",
+            "zh": "樹屋滑水道"
+          },
+          {
+            "value": "shoes on springs",
+            "label": "👟 shoes on springs",
+            "zh": "飛天彈跳鞋"
+          },
+          {
+            "value": "detective's briefcase",
+            "label": "🕵️ detective's briefcase",
+            "zh": "小小偵探玩具組"
+          },
+          {
+            "value": "bedroom-tidying robot",
+            "label": "🧹 bedroom-tidying robot",
+            "zh": "愛打掃的機器人"
+          }
         ],
         "family": [
-          { "value": "mom", "label": "👩 mom", "zh": "媽媽", "rt": "ㄇㄚˋ ㄇ" },
-          { "value": "dad", "label": "👨 dad", "zh": "爸爸", "rt": "ㄉㄝˋ ㄉㄜ" },
-          { "value": "brother", "label": "👦 brother", "zh": "哥哥/弟弟", "rt": "ㄅㄌㄚˋ ㄉㄜㄦ" },
-          { "value": "sister", "label": "👧 sister", "zh": "姊姊/妹妹", "rt": "ㄙㄧˋ ㄙㄊㄜㄦ" },
-          { "value": "grandma", "label": "👵 grandma", "zh": "奶奶/阿嬤", "rt": "ㄍㄌㄢˋ ㄇㄚ" },
-          { "value": "grandpa", "label": "👴 grandpa", "zh": "爺爺/阿公", "rt": "ㄍㄌㄢˋ ㄆㄚ" }
+          {
+            "value": "mom",
+            "label": "👩 mom",
+            "zh": "媽媽"
+          },
+          {
+            "value": "dad",
+            "label": "👨 dad",
+            "zh": "爸爸"
+          },
+          {
+            "value": "brother",
+            "label": "👦 brother",
+            "zh": "哥哥/弟弟"
+          },
+          {
+            "value": "sister",
+            "label": "👧 sister",
+            "zh": "姊姊/妹妹"
+          },
+          {
+            "value": "grandma",
+            "label": "👵 grandma",
+            "zh": "奶奶/阿嬤"
+          },
+          {
+            "value": "grandpa",
+            "label": "👴 grandpa",
+            "zh": "爺爺/阿公"
+          }
         ],
         "familyGift": [
-          { "value": "camera", "label": "📷 camera", "zh": "相機", "rt": "ㄎㄝˋ ㄇㄜㄌㄜ" },
-          { "value": "mug", "label": "☕ mug", "zh": "馬克杯", "rt": "ㄇㄚˋ ㄍㄜ" },
-          { "value": "scarf", "label": "🧣 scarf", "zh": "圍巾", "rt": "ㄙㄎㄚˋ ㄦㄈ" },
-          { "value": "flowers", "label": "💐 flowers", "zh": "花束", "rt": "ㄈㄌㄠˋ ㄜㄦㄗˋ" },
-          { "value": "umbrella", "label": "☂️ umbrella", "zh": "雨傘", "rt": "ㄚˋ ㄇㄅㄌㄝˋ ㄌㄜ" },
-          { "value": "hand cream", "label": "🧴 hand cream", "zh": "護手霜", "rt": "ㄏㄢˋ ㄉㄜ ㄎㄌㄧˋ ㄇ" }
+          {
+            "value": "camera",
+            "label": "📷 camera",
+            "zh": "相機"
+          },
+          {
+            "value": "mug",
+            "label": "☕ mug",
+            "zh": "馬克杯"
+          },
+          {
+            "value": "scarf",
+            "label": "🧣 scarf",
+            "zh": "圍巾"
+          },
+          {
+            "value": "flowers",
+            "label": "💐 flowers",
+            "zh": "花束"
+          },
+          {
+            "value": "umbrella",
+            "label": "☂️ umbrella",
+            "zh": "雨傘"
+          },
+          {
+            "value": "hand cream",
+            "label": "🧴 hand cream",
+            "zh": "護手霜"
+          },
+          {
+            "value": "remote control parrot",
+            "label": "🦜 remote control parrot",
+            "zh": "鸚鵡機器人"
+          },
+          {
+            "value": "treehouse&water slide",
+            "label": "🛝 treehouse&water slide",
+            "zh": "樹屋滑水道"
+          },
+          {
+            "value": "shoes on springs",
+            "label": "👟 shoes on springs",
+            "zh": "飛天彈跳鞋"
+          },
+          {
+            "value": "detective's briefcase",
+            "label": "🕵️ detective's briefcase",
+            "zh": "小小偵探玩具組"
+          },
+          {
+            "value": "bedroom-tidying robot",
+            "label": "🧹 bedroom-tidying robot",
+            "zh": "愛打掃的機器人"
+          }
         ],
         "question": [
-          { "value": "How are your reindeer?", "label": "🦌 How are your reindeer?", "zh": "你的麋鹿好嗎？", "rt": "ㄏㄠ ㄚㄦ ㄧㄡㄦ ㄌㄟˋ ㄣㄉㄧㄦ" },
-          { "value": "Is it cold at the North Pole?", "label": "🥶 Is it cold at the North Pole?", "zh": "北極冷不冷？", "rt": "ㄧˋ ㄗ ㄧˋ ㄊㄜ ㄎㄡˋ ㄌㄉㄜ ㄝˋ ㄊㄜ ㄉㄜ ㄋㄡˋ ㄦㄙ ㄆㄡˋ ㄌ" },
-          { "value": "What do you eat on Christmas Eve?", "label": "🍪 What do you eat on Christmas Eve?", "zh": "你平安夜吃什麼？", "rt": "ㄨㄚˋ ㄊㄜ ㄉㄨ ㄧㄡ ㄧˋ ㄊㄜ ㄢ ㄎㄌㄧˋ ㄙˋ ㄇㄚˋ ㄙ ㄧˋ ㄈ" },
-          { "value": "Where do you park your sleigh?", "label": "🛷 Where do you park your sleigh?", "zh": "你的雪橇停在哪裡？", "rt": "ㄨㄝˋ ㄦ ㄉㄨ ㄧㄡ ㄆㄚˋ ㄦㄎ ㄧㄡㄦ ㄙㄌㄟˋ" }
+          {
+            "value": "How are your reindeer?",
+            "label": "🦌 How are your reindeer?",
+            "zh": "你的麋鹿好嗎？"
+          },
+          {
+            "value": "Is it cold at the North Pole?",
+            "label": "🥶 Is it cold at the North Pole?",
+            "zh": "北極冷不冷？"
+          },
+          {
+            "value": "What do you eat on Christmas Eve?",
+            "label": "🍪 What do you eat on Christmas Eve?",
+            "zh": "你平安夜吃什麼？"
+          },
+          {
+            "value": "Where do you park your sleigh?",
+            "label": "🛷 Where do you park your sleigh?",
+            "zh": "你的雪橇停在哪裡？"
+          },
+          {
+            "value": "Can you really not see the sun at the North Pole now?",
+            "label": "🌑 Can you really not see the sun...",
+            "zh": "北極現在真的看不見太陽嗎？"
+          },
+          {
+            "value": "Is Rudolph's nose really red?",
+            "label": "🔴 Is Rudolph's nose really red?",
+            "zh": "魯道夫的鼻子真的很紅嗎？"
+          }
         ]
       }
     },
     "high": {
       "label": "高年級 (5~6)",
-      "defaultZhuyin": false,
       "lines": [
         {
-          "segments": [{ "text": "Dear Santa,", "rt": "ㄉㄧㄦ ㄙㄢˋ ㄊㄚˋ" }],
+          "segments": [
+            {
+              "text": "Dear Santa,"
+            }
+          ],
           "zh": "親愛的聖誕老公公："
         },
         {
-          "segments": [{ "text": "I worked hard on", "rt": "ㄞ ㄨㄜˋ ㄦㄎㄊ ㄏㄚˋ ㄦㄉ ㄢ" }],
+          "segments": [
+            {
+              "text": "I worked hard on"
+            }
+          ],
           "blankId": "effort",
-          "afterSegments": [{ "text": "this year.", "rt": "ㄉㄧˋ ㄙ ㄧ兒" }],
+          "afterSegments": [
+            {
+              "text": "this year."
+            }
+          ],
           "zh": "我今年努力……。"
         },
         {
-          "segments": [{ "text": "My wish is", "rt": "ㄇㄞ ㄨㄧˋ ㄕ ㄧˋ ㄗ" }],
+          "segments": [
+            {
+              "text": "My wish is"
+            }
+          ],
           "blankId": "wish",
-          "afterSegments": [{ "text": ".", "rt": "" }],
+          "afterSegments": [
+            {
+              "text": "."
+            }
+          ],
           "zh": "我的願望是……。"
         },
         {
           "segments": [],
           "blankId": "question",
-          "zh": "進階提問"
+          "zh": "進階提問？"
         }
       ],
       "options": {
         "effort": [
-          { "value": "learning English", "label": "📖 learning English", "zh": "學英文", "rt": "ㄌㄜˋ ㄦㄋㄧㄥ ㄧㄥˋ ㄍㄌㄧˋ ㄕ" },
-          { "value": "playing sports", "label": "🏀 playing sports", "zh": "運動", "rt": "ㄆㄌㄟˋ ㄧㄥ ㄙㄆㄡˋ ㄦㄊㄙˋ" },
-          { "value": "helping my classmates", "label": "🤝 helping my classmates", "zh": "幫助同學", "rt": "ㄏㄝˋ ㄌㄆㄧㄥ ㄇㄞ ㄎㄌㄝˋ ㄙㄇㄟˋ ㄊㄙˋ" },
-          { "value": "practicing music", "label": "🎵 practicing music", "zh": "練習音樂", "rt": "ㄆㄌㄝˋ ㄎㄊㄧˋ ㄙㄧㄥ ㄇㄧˋ ㄡˋ ㄗㄧˋ ㄎㄜ" },
-          { "value": "reading science books", "label": "🔬 reading science books", "zh": "讀科普書", "rt": "ㄌㄧˋ ㄉㄧㄥ ㄙㄞˋ ㄣㄙ ㄅㄨˋ ㄎㄙˋ" },
-          { "value": "saving money", "label": "🐷 saving money", "zh": "存錢", "rt": "ㄙㄟˋ ㄈㄧㄥ ㄇㄚˋ ㄋㄧ" }
+          {
+            "value": "learning English",
+            "label": "📖 learning English",
+            "zh": "學英文"
+          },
+          {
+            "value": "playing sports",
+            "label": "🏀 playing sports",
+            "zh": "運動"
+          },
+          {
+            "value": "helping my classmates",
+            "label": "🤝 helping my classmates",
+            "zh": "幫助同學"
+          },
+          {
+            "value": "practicing music",
+            "label": "🎵 practicing music",
+            "zh": "練習音樂"
+          },
+          {
+            "value": "reading science books",
+            "label": "🔬 reading science books",
+            "zh": "讀科普書"
+          },
+          {
+            "value": "saving money",
+            "label": "🐷 saving money",
+            "zh": "存錢"
+          }
         ],
         "wish": [
-          { "value": "a new basketball", "label": "🏀 a new basketball", "zh": "一顆新籃球", "rt": "ㄚ ㄋㄧˋ ㄡ ㄅㄝˋ ㄙㄎㄧˋ ㄊㄅㄡˋ ㄌ" },
-          { "value": "a comic book", "label": "📘 a comic book", "zh": "一本漫畫書", "rt": "ㄚ ㄎㄚˋ ㄇㄧˋ ㄎㄜ ㄅㄨˋ ㄎㄜ" },
-          { "value": "good health for my family", "label": "❤️ good health for my family", "zh": "家人健康", "rt": "ㄍㄨˋ ㄉㄜ ㄏㄝˋ ㄌㄙ ㄈㄛˋ ㄦ ㄇㄞ ㄈㄝˋ ㄇㄜㄌㄧ" },
-          { "value": "peace around the world", "label": "🌍 peace around the world", "zh": "世界和平", "rt": "ㄆㄧˋ ㄙ ㄜˋ ㄌㄠˋ ㄣㄉ ㄉㄜ ㄨㄜˋ ㄦㄌㄉ" },
-          { "value": "a clean ocean", "label": "🌊 a clean ocean", "zh": "乾淨的海洋", "rt": "ㄚ ㄎㄌㄧˋ ㄣ ㄡˋ ㄕㄣ" },
-          { "value": "more time to travel", "label": "✈️ more time to travel", "zh": "更多旅行時間", "rt": "ㄇㄡˋ ㄦ ㄊㄞˋ ㄇ ㄊㄨ ㄊㄌㄝˋ ㄈㄜㄌ" }
+          {
+            "value": "a new basketball",
+            "label": "🏀 a new basketball",
+            "zh": "一顆新籃球"
+          },
+          {
+            "value": "a comic book",
+            "label": "📘 a comic book",
+            "zh": "一本漫畫書"
+          },
+          {
+            "value": "good health for my family",
+            "label": "❤️ good health for my family",
+            "zh": "家人健康"
+          },
+          {
+            "value": "peace around the world",
+            "label": "🌍 peace around the world",
+            "zh": "世界和平"
+          },
+          {
+            "value": "a clean ocean",
+            "label": "🌊 a clean ocean",
+            "zh": "乾淨的海洋"
+          },
+          {
+            "value": "more time to travel",
+            "label": "✈️ more time to travel",
+            "zh": "更多旅行時間"
+          },
+          {
+            "value": "remote control parrot",
+            "label": "🦜 remote control parrot",
+            "zh": "鸚鵡機器人"
+          },
+          {
+            "value": "treehouse&water slide",
+            "label": "🛝 treehouse&water slide",
+            "zh": "樹屋滑水道"
+          },
+          {
+            "value": "shoes on springs",
+            "label": "👟 shoes on springs",
+            "zh": "飛天彈跳鞋"
+          },
+          {
+            "value": "detective's briefcase",
+            "label": "🕵️ detective's briefcase",
+            "zh": "小小偵探玩具組"
+          },
+          {
+            "value": "bedroom-tidying robot",
+            "label": "🧹 bedroom-tidying robot",
+            "zh": "愛打掃的機器人"
+          }
         ],
         "question": [
-          { "value": "How do you travel around the world in one night?", "label": "🛷 How do you travel...", "zh": "你如何一晚環遊世界？", "rt": "ㄏㄠ ㄉㄨ ㄧㄡ ㄊㄌㄝˋ ㄈㄜㄌ ㄜˋ ㄌㄠˋ ㄣㄉ ㄉㄜ ㄨㄜˋ ㄦㄌㄉ ㄧˋ ㄣ ㄨㄢ ㄋㄞˋ ㄊ" },
-          { "value": "What do elves do after Christmas?", "label": "🧝 What do elves do...", "zh": "精靈聖誕節後做什麼？", "rt": "ㄨㄚˋ ㄊㄜ ㄉㄨ ㄝˋ ㄌㄈㄙ ㄉㄨ ㄝˋ ㄈㄊㄜㄦ ㄎㄌㄧˋ ㄙˋ ㄇㄚˋ ㄙ" },
-          { "value": "Which country has the biggest snow?", "label": "⛄ Which country has...", "zh": "哪個國家雪最大？", "rt": "ㄨㄧˋ ㄔ ㄎㄚˋ ㄣㄊㄌㄧ ㄏㄝˋ ㄗ ㄉㄜ ㄅㄧˋ ㄍㄧˋ ㄙㄊ ㄙㄋㄡˋ" },
-          { "value": "How do you know who is kind?", "label": "✨ How do you know...", "zh": "你怎麼知道誰很善良？", "rt": "ㄏㄠ ㄉㄨ ㄧㄡ ㄋㄡˋ ㄏㄨ ㄧˋ ㄗ ㄎㄞˋ ㄣㄉ" }
+          {
+            "value": "How do you travel around the world in one night?",
+            "label": "🛷 How do you travel...",
+            "zh": "你如何一晚環遊世界？"
+          },
+          {
+            "value": "What do elves do after Christmas?",
+            "label": "🧝 What do elves do...",
+            "zh": "精靈聖誕節後做什麼？"
+          },
+          {
+            "value": "Which country has the biggest snow?",
+            "label": "⛄ Which country has...",
+            "zh": "哪個國家雪最大？"
+          },
+          {
+            "value": "How do you know who is kind?",
+            "label": "✨ How do you know...",
+            "zh": "你怎麼知道誰很善良？"
+          },
+          {
+            "value": "Can you really not see the sun at the North Pole now?",
+            "label": "🌑 Can you really not see the sun...",
+            "zh": "北極現在真的看不見太陽嗎？"
+          },
+          {
+            "value": "Is Rudolph's nose really red?",
+            "label": "🔴 Is Rudolph's nose really red?",
+            "zh": "魯道夫的鼻子真的很紅嗎？"
+          }
         ]
       }
     }
@@ -257,6 +695,8 @@
     "elves": "The elves rest, drink hot cocoa, and plan next year's toys.",
     "snow": "Canada and northern Europe often get huge snowfalls!",
     "kind": "I read every letter and see how you care for others at Long-An!",
+    "sun": "Yes! During polar night around December, the sun stays below the horizon at the North Pole.",
+    "Rudolph": "Yes, Rudolph's nose really glows bright red like a warm lantern in the blizzard!",
     "default": "I am so proud of your English and kindness!"
   }
 }
