@@ -62,10 +62,12 @@
           "blankId": "age",
           "afterSegments": [
             {
-              "text": "years old."
+              "text": "years old"
             }
           ],
-          "zh": "我今年幾歲。"
+          "punctId": "stmtPunct",
+          "defaultPunct": ".",
+          "zh": "我今年幾歲（可選標點）。"
         },
         {
           "segments": [
@@ -74,12 +76,10 @@
             }
           ],
           "blankId": "like",
-          "afterSegments": [
-            {
-              "text": "."
-            }
-          ],
-          "zh": "我喜歡……。"
+          "afterSegments": [],
+          "punctId": "stmtPunct",
+          "defaultPunct": ".",
+          "zh": "我喜歡……（可選標點）。"
         },
         {
           "segments": [
@@ -87,21 +87,22 @@
               "text": "I want"
             }
           ],
+          "quantId": "giftQuant",
           "blankId": "gift",
-          "afterSegments": [
-            {
-              "text": "."
-            }
-          ],
-          "zh": "我想要……。"
+          "afterSegments": [],
+          "punctId": "stmtPunct",
+          "defaultPunct": ".",
+          "zh": "我想要……（可選量詞與標點）。"
         },
         {
           "segments": [
             {
-              "text": "Merry Christmas!"
+              "text": "Merry Christmas"
             }
           ],
-          "zh": "聖誕快樂！"
+          "punctId": "exclPunct",
+          "defaultPunct": "!",
+          "zh": "聖誕快樂（可選標點）！"
         }
       ],
       "options": {
@@ -167,6 +168,38 @@
             "value": "music",
             "label": "🎵 music",
             "zh": "音樂"
+          }
+        ],
+        "giftQuant": [
+          {
+            "value": "none",
+            "label": "✨ 自動判斷",
+            "zh": "自動(a/an/複數)"
+          },
+          {
+            "value": "a",
+            "label": "1️⃣ a",
+            "zh": "一個(a)"
+          },
+          {
+            "value": "an",
+            "label": "🔤 an",
+            "zh": "一個(an)"
+          },
+          {
+            "value": "a pair of",
+            "label": "👟 a pair of",
+            "zh": "一雙/一副"
+          },
+          {
+            "value": "some",
+            "label": "🧺 some",
+            "zh": "一些"
+          },
+          {
+            "value": "two",
+            "label": "✌️ two",
+            "zh": "兩個"
           }
         ],
         "gift": [
@@ -235,6 +268,30 @@
             "label": "🧹 bedroom-tidying robot",
             "zh": "愛打掃的機器人"
           }
+        ],
+        "stmtPunct": [
+          {
+            "value": ".",
+            "label": "．句號",
+            "zh": "句號 (.)"
+          },
+          {
+            "value": "!",
+            "label": "！驚嘆號",
+            "zh": "驚嘆號 (!)"
+          }
+        ],
+        "exclPunct": [
+          {
+            "value": "!",
+            "label": "！驚嘆號",
+            "zh": "驚嘆號 (!)"
+          },
+          {
+            "value": ".",
+            "label": "．句號",
+            "zh": "句號 (.)"
+          }
         ]
       }
     },
@@ -258,10 +315,12 @@
           "blankId": "trait",
           "afterSegments": [
             {
-              "text": "kid."
+              "text": "kid"
             }
           ],
-          "zh": "我是個……的孩子。"
+          "punctId": "stmtPunct",
+          "defaultPunct": ".",
+          "zh": "我是個……的孩子（可選標點）。"
         },
         {
           "segments": [
@@ -269,13 +328,16 @@
               "text": "I want"
             }
           ],
+          "quantId": "giftQuant",
           "blankId": "gift",
           "afterSegments": [
             {
-              "text": "for Christmas."
+              "text": "for Christmas"
             }
           ],
-          "zh": "我想要……當聖誕禮物。"
+          "punctId": "stmtPunct",
+          "defaultPunct": ".",
+          "zh": "我想要……當聖誕禮物（可選量詞與標點）。"
         },
         {
           "segments": [
@@ -285,13 +347,18 @@
           ],
           "blankId": "family",
           "afterSegments": [],
+          "quantId2": "familyQuant",
           "blankId2": "familyGift",
-          "zh": "你可以帶……給我的……嗎？"
+          "punctId": "qPunct",
+          "defaultPunct": "?",
+          "zh": "你可以帶……給我的……嗎（可選量詞與標點）？"
         },
         {
           "segments": [],
           "blankId": "question",
-          "zh": "想問聖誕老公公的問題？"
+          "punctId": "qPunct",
+          "defaultPunct": "?",
+          "zh": "想問聖誕老公公的問題（可選標點）？"
         }
       ],
       "options": {
@@ -325,6 +392,33 @@
             "value": "brave",
             "label": "🦁 brave",
             "zh": "勇敢的"
+          }
+        ],
+        "giftQuant": [
+          {
+            "value": "none",
+            "label": "✨ 自動判斷",
+            "zh": "自動(a/an/複數)"
+          },
+          {
+            "value": "a",
+            "label": "1️⃣ a",
+            "zh": "一個(a)"
+          },
+          {
+            "value": "an",
+            "label": "🔤 an",
+            "zh": "一個(an)"
+          },
+          {
+            "value": "a pair of",
+            "label": "🛼 a pair of",
+            "zh": "一雙/一副"
+          },
+          {
+            "value": "some",
+            "label": "🧺 some",
+            "zh": "一些"
           }
         ],
         "gift": [
@@ -421,6 +515,38 @@
             "zh": "爺爺/阿公"
           }
         ],
+        "familyQuant": [
+          {
+            "value": "none",
+            "label": "✨ 自動判斷",
+            "zh": "自動(a/an/複數)"
+          },
+          {
+            "value": "a",
+            "label": "1️⃣ a",
+            "zh": "一個(a)"
+          },
+          {
+            "value": "an",
+            "label": "🔤 an",
+            "zh": "一個(an)"
+          },
+          {
+            "value": "a pair of",
+            "label": "👟 a pair of",
+            "zh": "一雙/一副"
+          },
+          {
+            "value": "a bunch of",
+            "label": "💐 a bunch of",
+            "zh": "一束"
+          },
+          {
+            "value": "some",
+            "label": "🧺 some",
+            "zh": "一些"
+          }
+        ],
         "familyGift": [
           {
             "value": "camera",
@@ -509,6 +635,30 @@
             "label": "🔴 Is Rudolph's nose really red?",
             "zh": "魯道夫的鼻子真的很紅嗎？"
           }
+        ],
+        "stmtPunct": [
+          {
+            "value": ".",
+            "label": "．句號",
+            "zh": "句號 (.)"
+          },
+          {
+            "value": "!",
+            "label": "！驚嘆號",
+            "zh": "驚嘆號 (!)"
+          }
+        ],
+        "qPunct": [
+          {
+            "value": "?",
+            "label": "？問號",
+            "zh": "問號 (?)"
+          },
+          {
+            "value": "!",
+            "label": "！驚嘆號",
+            "zh": "驚嘆號 (!)"
+          }
         ]
       }
     },
@@ -532,10 +682,12 @@
           "blankId": "effort",
           "afterSegments": [
             {
-              "text": "this year."
+              "text": "this year"
             }
           ],
-          "zh": "我今年努力……。"
+          "punctId": "stmtPunct",
+          "defaultPunct": ".",
+          "zh": "我今年努力……（可選標點）。"
         },
         {
           "segments": [
@@ -543,18 +695,19 @@
               "text": "My wish is"
             }
           ],
+          "quantId": "giftQuant",
           "blankId": "wish",
-          "afterSegments": [
-            {
-              "text": "."
-            }
-          ],
-          "zh": "我的願望是……。"
+          "afterSegments": [],
+          "punctId": "wishPunct",
+          "defaultPunct": ".",
+          "zh": "我的願望是……（可選量詞與標點）。"
         },
         {
           "segments": [],
           "blankId": "question",
-          "zh": "進階提問？"
+          "punctId": "qPunct",
+          "defaultPunct": "?",
+          "zh": "進階提問（可選標點）？"
         }
       ],
       "options": {
@@ -588,6 +741,33 @@
             "value": "saving money",
             "label": "🐷 saving money",
             "zh": "存錢"
+          }
+        ],
+        "giftQuant": [
+          {
+            "value": "none",
+            "label": "✨ 自動判斷",
+            "zh": "自動(a/an/複數/pair)"
+          },
+          {
+            "value": "a",
+            "label": "1️⃣ a",
+            "zh": "一個(a)"
+          },
+          {
+            "value": "an",
+            "label": "🔤 an",
+            "zh": "一個(an)"
+          },
+          {
+            "value": "a pair of",
+            "label": "👟 a pair of",
+            "zh": "一雙/一副"
+          },
+          {
+            "value": "some",
+            "label": "🧺 some",
+            "zh": "一些"
           }
         ],
         "wish": [
@@ -677,6 +857,47 @@
             "value": "Is Rudolph's nose really red?",
             "label": "🔴 Is Rudolph's nose really red?",
             "zh": "魯道夫的鼻子真的很紅嗎？"
+          }
+        ],
+        "stmtPunct": [
+          {
+            "value": ".",
+            "label": "．句號",
+            "zh": "句號 (.)"
+          },
+          {
+            "value": "!",
+            "label": "！驚嘆號",
+            "zh": "驚嘆號 (!)"
+          }
+        ],
+        "wishPunct": [
+          {
+            "value": ".",
+            "label": "．句號",
+            "zh": "句號 (.)"
+          },
+          {
+            "value": "!",
+            "label": "！驚嘆號",
+            "zh": "驚嘆號 (!)"
+          },
+          {
+            "value": "...",
+            "label": "…省略號",
+            "zh": "省略號 (...)"
+          }
+        ],
+        "qPunct": [
+          {
+            "value": "?",
+            "label": "？問號",
+            "zh": "問號 (?)"
+          },
+          {
+            "value": "!",
+            "label": "！驚嘆號",
+            "zh": "驚嘆號 (!)"
           }
         ]
       }
