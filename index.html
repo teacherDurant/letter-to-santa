@@ -16,6 +16,8 @@
       --text-dark: #2c2c2c;
       --border-tan: #e5dcc8;
       --blank-bg: #ffe9a8;
+      --quant-bg: #e4f3ea;
+      --punct-bg: #eef2ff;
     }
 
     * {
@@ -376,6 +378,23 @@
       font-weight: 700;
       color: #9b3b00;
       cursor: pointer;
+    }
+
+    .blank-btn.quant-btn {
+      background: var(--quant-bg);
+      border-color: #2d7a55;
+      color: #184d36;
+      font-size: 15px;
+      padding: 2px 8px;
+    }
+
+    .blank-btn.punct-btn {
+      background: var(--punct-bg);
+      border-color: #4f67c9;
+      color: #233682;
+      font-size: 16px;
+      padding: 1px 8px;
+      min-width: 30px;
     }
 
     .blank-btn.selected { outline: 3px solid var(--red); }
@@ -739,7 +758,7 @@
       </div>
 
       <div class="picker-panel">
-        <strong id="pickerTitle">請點選上方黃色 [ ? ] 填空</strong>
+        <strong id="pickerTitle">請點選上方黃色 [ ? ] 填空、綠框量詞或藍框標點</strong>
         <div class="picker-grid" id="pickerGrid"></div>
       </div>
 
@@ -835,7 +854,10 @@
       mom: "媽媽", dad: "爸爸", brother: "哥哥/弟弟", sister: "姊姊/妹妹", grandma: "奶奶/阿嬤", grandpa: "爺爺/阿公",
       camera: "相機", mug: "馬克杯", scarf: "圍巾", flowers: "花束", umbrella: "雨傘", "hand cream": "護手霜",
       "learning English": "學英文", "playing sports": "運動", "helping my classmates": "幫助同學", "practicing music": "練習音樂", "reading science books": "讀科普書", "saving money": "存錢",
-      "a new basketball": "一顆新籃球", "a comic book": "一本漫畫書", "good health for my family": "家人健康", "peace around the world": "世界和平", "a clean ocean": "乾淨的海洋", "more time to travel": "更多旅行時間"
+      "a new basketball": "一顆新籃球", "a comic book": "一本漫畫書", "good health for my family": "家人健康", "peace around the world": "世界和平", "a clean ocean": "乾淨的海洋", "more time to travel": "更多旅行時間",
+      none: "自動判斷", a: "一個(a)", an: "一個(an)", "a pair of": "一雙/一副", "a box of": "一盒", "a set of": "一組/一套",
+      "a bunch of": "一束", "a tube of": "一條", some: "一些", two: "兩個",
+      ",": "逗號 (,)", ".": "句號 (.)", "!": "驚嘆號 (!)", "?": "問號 (?)", "...": "省略號 (...)"
     };
 
     const PLURAL_PHRASES = new Set([
@@ -855,41 +877,20 @@
     const FALLBACK_DATA = {
       cards: [
         { id: "ocean-adventure", title: "海底探險款", subtitle: "海龜鯨魚與珊瑚", emoji: "🐠", image: "assets/cards/ocean-adventure.png", fallbackClass: "style-snowman" },
-        { id: "longan-campus", title: "龍小安校園款", subtitle: "龍安專屬吉祥物", emoji: "🏫", image: "assets/cards/longan-campus.png", fallbackClass: "style-reindeer" },
-        { id: "magic-forest", title: "魔法森林款", subtitle: "精靈燈火與城堡", emoji: "🧚", image: "assets/cards/magic-forest.png", fallbackClass: "style-reindeer" },
-        { id: "space-explorer", title: "太空探險款", subtitle: "火箭星球與太空人", emoji: "🚀", image: "assets/cards/space-explorer.png", fallbackClass: "style-snowman" },
-        { id: "snowy-christmas", title: "雪夜聖誕款", subtitle: "紅綠斜紋與聖誕樹", emoji: "🎄", image: "assets/cards/snowy-christmas.png", fallbackClass: "style-airmail" }
+        { id: "longan-campus", title: "龍小安校園款", subtitle: "龍安專屬吉祥物", emoji: "🏫", image: "assets/cards/longan-campus.png", fallbackClass: "style-reindeer" }
       ],
       grades: {
         low: {
           label: "低年級 (1~2)",
           lines: [
-            { segments: [{ text: "Dear Santa," }], zh: "親愛的聖誕老公公：" },
-            { segments: [{ text: "I am" }], blankId: "age", afterSegments: [{ text: "years old." }], zh: "我今年幾歲。" },
-            { segments: [{ text: "I like" }], blankId: "like", afterSegments: [{ text: "." }], zh: "我喜歡……。" },
-            { segments: [{ text: "I want" }], blankId: "gift", afterSegments: [{ text: "." }], zh: "我想要……。" },
-            { segments: [{ text: "Merry Christmas!" }], zh: "聖誕快樂！" }
+            { segments: [{ text: "Dear Santa" }], punctId: "greetPunct", defaultPunct: ",", zh: "親愛的聖誕老公公：" },
+            { segments: [{ text: "I want" }], quantId: "giftQuant", blankId: "gift", afterSegments: [], punctId: "stmtPunct", defaultPunct: ".", zh: "我想要……。" }
           ],
           options: {
-            age: [
-              { value: "six", label: "🎈 six", zh: "六歲" },
-              { value: "seven", label: "🧸 seven", zh: "七歲" },
-              { value: "eight", label: "⭐ eight", zh: "八歲" },
-              { value: "nine", label: "❄️ nine", zh: "九歲" }
-            ],
-            like: [
-              { value: "snow", label: "❄️ snow", zh: "雪" },
-              { value: "dogs", label: "🐶 dogs", zh: "小狗" },
-              { value: "cookies", label: "🍪 cookies", zh: "餅乾" }
-            ],
-            gift: [
-              { value: "teddy bear", label: "🧸 teddy bear", zh: "泰迪熊" },
-              { value: "remote control parrot", label: "🦜 remote control parrot", zh: "鸚鵡機器人" },
-              { value: "treehouse & water slide", label: "🛝 treehouse & water slide", zh: "樹屋滑水道" },
-              { value: "shoes on springs", label: "👟 shoes on springs", zh: "飛天彈跳鞋" },
-              { value: "detective's briefcase", label: "🕵️ detective's briefcase", zh: "小小偵探玩具組" },
-              { value: "bedroom-tidying robot", label: "🧹 bedroom-tidying robot", zh: "愛打掃的機器人" }
-            ]
+            greetPunct: [{ value: ",", zh: "逗號" }, { value: "!", zh: "驚嘆號" }],
+            giftQuant: [{ value: "none", zh: "自動判斷" }, { value: "a", zh: "一個" }, { value: "a pair of", zh: "一雙" }, { value: "some", zh: "一些" }],
+            gift: [{ value: "teddy bear", zh: "泰迪熊" }, { value: "shoes on springs", zh: "飛天彈跳鞋" }],
+            stmtPunct: [{ value: ".", zh: "句號" }, { value: "!", zh: "驚嘆號" }]
           }
         }
       },
@@ -928,6 +929,10 @@
       santaReplyPlain: ""
     };
 
+    function getGradeData() {
+      return (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
+    }
+
     function isQuestionText(text) {
       const t = (text || "").trim();
       if (!t) return false;
@@ -963,7 +968,7 @@
       const p = String(phrase || "").trim().toLowerCase();
       if (!p) return false;
       if (PLURAL_PHRASES.has(p) || UNCOUNTABLE_PHRASES.has(p)) return true;
-      if (/^(a |an |the |some |my |your |two |three |four |five |six |seven |eight |nine |ten |pair of |a pair of )/.test(p)) return true;
+      if (/^(a |an |the |some |my |your |two |three |four |five |six |seven |eight |nine |ten |pair of |a pair of |a box of |a set of |a bunch of |a tube of )/.test(p)) return true;
       const firstWord = p.split(/\s+/)[0];
       if (firstWord.endsWith("s") && !firstWord.endsWith("ss") && !firstWord.endsWith("us") && !firstWord.endsWith("is")) {
         return true;
@@ -975,7 +980,7 @@
       const raw = String(phrase || "").trim();
       if (!raw) return "";
       const lower = raw.toLowerCase();
-      if (/^(a |an |the |some |my |your )/.test(lower)) return raw;
+      if (/^(a |an |the |some |my |your |two |three |a pair of |a box of |a set of |a bunch of |a tube of )/.test(lower)) return raw;
       if (!forceArticle || isPluralOrUncountable(raw)) return raw;
       const article = startsWithVowelSound(raw) ? "an" : "a";
       return `${article} ${raw}`;
@@ -985,10 +990,29 @@
       const raw = String(phrase || "").trim();
       if (!raw) return "";
       const lower = raw.toLowerCase();
-      if (PAIR_OF_ITEMS.has(lower)) {
-        return `a pair of ${raw}`;
-      }
+      if (PAIR_OF_ITEMS.has(lower)) return `a pair of ${raw}`;
       return formatNounPhrase(raw, true);
+    }
+
+    function composeQuantifiedNoun(quantVal, nounVal, blankId) {
+      const q = String(quantVal || "").trim();
+      const n = String(nounVal || "").trim();
+      if (!n) return "";
+      if (q && q !== "none") {
+        const lowerN = n.toLowerCase();
+        const lowerQ = q.toLowerCase();
+        if (lowerN.startsWith(lowerQ + " ")) return n;
+        if (/^(a |an |the )/.test(lowerN) && /^(a|an)$/.test(lowerQ)) return n;
+        return `${q} ${n}`.replace(/\s+/g, " ").trim();
+      }
+      return blankId === "wish" ? formatWishPhrase(n) : formatNounPhrase(n, true);
+    }
+
+    function applyPunct(text, punctVal, isQLine) {
+      const cleaned = String(text || "").trim().replace(/[.!?。！？…]+$/g, "");
+      const p = punctVal || (isQLine ? "?" : ".");
+      if (isQLine && p === ".") return `${cleaned}?`;
+      return `${cleaned}${p}`;
     }
 
     function initSnowEffect() {
@@ -1286,17 +1310,13 @@
         const data = await res.json();
         galleryItems = (data && data.status === "success" && Array.isArray(data.items)) ? data.items : [];
       } catch (_) { galleryItems = []; }
-      galleryIndex = 0;
-      applyGalleryLayout();
-      renderGalleryThumbs();
-      restartGalleryTimer();
+      galleryIndex = 0; applyGalleryLayout(); renderGalleryThumbs(); restartGalleryTimer();
     }
 
     function getEffectiveGalleryLayout() {
       const mode = document.getElementById("galleryLayoutMode")?.value || "auto";
       if (mode !== "auto") return mode;
-      const isLandscape = window.matchMedia("(min-width: 900px) and (orientation: landscape)").matches;
-      return isLandscape ? "landscape" : "portrait";
+      return window.matchMedia("(min-width: 900px) and (orientation: landscape)").matches ? "landscape" : "portrait";
     }
 
     function applyGalleryLayout() {
@@ -1307,18 +1327,11 @@
     }
 
     function renderGallerySlide() {
-      const frame = document.getElementById("galleryFrame");
-      const caption = document.getElementById("galleryCaption");
-      if (!galleryItems.length) {
-        frame.innerHTML = "";
-        caption.textContent = "目前沒有符合的 PNG 作品（請確認 GAS 已更新 action=gallery 與資料夾權限）";
-        return;
-      }
-
+      const frame = document.getElementById("galleryFrame"); const caption = document.getElementById("galleryCaption");
+      if (!galleryItems.length) { frame.innerHTML = ""; caption.textContent = "目前沒有符合的 PNG 作品（請確認 GAS 已更新 action=gallery 與資料夾權限）"; return; }
       const effective = getEffectiveGalleryLayout();
       const idx = galleryIndex % galleryItems.length;
       const cur = galleryItems[idx];
-
       if (effective === "landscape") {
         frame.innerHTML = `<img src="${cur.imageUrl}" alt="${cur.name}">`;
         caption.textContent = `[橫式檢視] ${cur.name}（${idx + 1} / ${galleryItems.length}）`;
@@ -1326,15 +1339,9 @@
       } else {
         const nextIdx = (idx + 1) % galleryItems.length;
         const next = galleryItems[nextIdx];
-        frame.innerHTML = galleryItems.length > 1
-          ? `<img src="${cur.imageUrl}" alt="${cur.name}"><img src="${next.imageUrl}" alt="${next.name}">`
-          : `<img src="${cur.imageUrl}" alt="${cur.name}">`;
-        caption.textContent = galleryItems.length > 1
-          ? `[直式檢視] ${cur.name} ｜ ${next.name}（${idx + 1}–${nextIdx + 1} / ${galleryItems.length}）`
-          : `[直式檢視] ${cur.name}（1 / ${galleryItems.length}）`;
-        document.querySelectorAll(".gallery-thumb").forEach((el, i) => {
-          el.classList.toggle("active", i === idx || (galleryItems.length > 1 && i === nextIdx));
-        });
+        frame.innerHTML = galleryItems.length > 1 ? `<img src="${cur.imageUrl}" alt="${cur.name}"><img src="${next.imageUrl}" alt="${next.name}">` : `<img src="${cur.imageUrl}" alt="${cur.name}">`;
+        caption.textContent = galleryItems.length > 1 ? `[直式檢視] ${cur.name} ｜ ${next.name}（${idx + 1}–${nextIdx + 1} / ${galleryItems.length}）` : `[直式檢視] ${cur.name}（1 / ${galleryItems.length}）`;
+        document.querySelectorAll(".gallery-thumb").forEach((el, i) => el.classList.toggle("active", i === idx || (galleryItems.length > 1 && i === nextIdx)));
       }
     }
 
@@ -1344,143 +1351,114 @@
     }
 
     function selectGallerySlide(i) { galleryIndex = i; renderGallerySlide(); restartGalleryTimer(); }
-
-    function nextGallerySlide() {
-      if (!galleryItems.length) return;
-      const step = (getEffectiveGalleryLayout() === "portrait" && galleryItems.length > 1) ? 2 : 1;
-      galleryIndex = (galleryIndex + step) % galleryItems.length;
-      renderGallerySlide();
-    }
-
-    function prevGallerySlide() {
-      if (!galleryItems.length) return;
-      const step = (getEffectiveGalleryLayout() === "portrait" && galleryItems.length > 1) ? 2 : 1;
-      galleryIndex = (galleryIndex - step + galleryItems.length * 2) % galleryItems.length;
-      renderGallerySlide();
-    }
-
-    function toggleGalleryPlay() {
-      galleryPlaying = !galleryPlaying;
-      const btn = document.getElementById("galleryPlayBtn");
-      btn.textContent = galleryPlaying ? "⏸ 暫停輪播" : "▶ 自動輪播";
-      btn.classList.toggle("active", galleryPlaying);
-      restartGalleryTimer();
-    }
-
-    function restartGalleryTimer() {
-      stopGalleryTimer();
-      if (!galleryPlaying || !galleryItems.length) return;
-      galleryTimer = setInterval(nextGallerySlide, Number(document.getElementById("galleryInterval").value || 6000));
-    }
-
-    function toggleGalleryFullscreen() {
-      const stage = document.getElementById("galleryStage");
-      if (document.fullscreenElement) document.exitFullscreen?.();
-      else stage.requestFullscreen?.();
-    }
+    function nextGallerySlide() { if (!galleryItems.length) return; galleryIndex = (galleryIndex + ((getEffectiveGalleryLayout() === "portrait" && galleryItems.length > 1) ? 2 : 1)) % galleryItems.length; renderGallerySlide(); }
+    function prevGallerySlide() { if (!galleryItems.length) return; const step = (getEffectiveGalleryLayout() === "portrait" && galleryItems.length > 1) ? 2 : 1; galleryIndex = (galleryIndex - step + galleryItems.length * 2) % galleryItems.length; renderGallerySlide(); }
+    function toggleGalleryPlay() { galleryPlaying = !galleryPlaying; const btn = document.getElementById("galleryPlayBtn"); btn.textContent = galleryPlaying ? "⏸ 暫停輪播" : "▶ 自動輪播"; btn.classList.toggle("active", galleryPlaying); restartGalleryTimer(); }
+    function restartGalleryTimer() { stopGalleryTimer(); if (!galleryPlaying || !galleryItems.length) return; galleryTimer = setInterval(nextGallerySlide, Number(document.getElementById("galleryInterval").value || 6000)); }
+    function toggleGalleryFullscreen() { const stage = document.getElementById("galleryStage"); if (document.fullscreenElement) document.exitFullscreen?.(); else stage.requestFullscreen?.(); }
 
     window.addEventListener("resize", () => {
-      if (!document.getElementById("galleryView").classList.contains("hidden")) {
-        renderGallerySlide();
-      }
+      if (!document.getElementById("galleryView").classList.contains("hidden")) renderGallerySlide();
     });
 
     function renderPlainSegments(segments) { return (segments || []).map(seg => `<span>${seg.text}</span>`).join(""); }
 
     async function enterLetterView() {
       if (!validateStudentInfo(false)) return;
-      const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
+      const gradeData = getGradeData();
       state.answers = {}; state.activeBlank = null; revealedOptions = {};
-      gradeData.lines.forEach(line => {
-        [line.blankId, line.blankId2].filter(Boolean).forEach(blankId => {
-          const opts = (gradeData.options && gradeData.options[blankId]) || [];
-          state.answers[blankId] = opts[0] ? opts[0].value : "___";
-          if (!state.activeBlank) state.activeBlank = blankId;
+      gradeData.lines.forEach((line, lineIdx) => {
+        const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
+        [line.quantId, line.blankId, line.quantId2, line.blankId2].filter(Boolean).forEach(slotId => {
+          const opts = (gradeData.options && gradeData.options[slotId]) || [];
+          state.answers[slotId] = opts[0] ? opts[0].value : (slotId.includes("Quant") ? "none" : "___");
+          if (!state.activeBlank && !slotId.includes("Quant")) state.activeBlank = slotId;
         });
+        if (line.punctId) {
+          const pKey = `${line.punctId}__${lineIdx}`;
+          const pOpts = (gradeData.options && gradeData.options[line.punctId]) || [];
+          state.answers[pKey] = line.defaultPunct || (pOpts[0] && pOpts[0].value) || (isQLine ? "?" : ".");
+        }
       });
       document.getElementById("studentBadge").textContent = `${state.studentClass}-${state.studentSeat} ${state.studentName}`;
       await syncAllCardThemes();
       renderLetterLines(); renderPicker(); updateC2EPrompt();
       setActiveView("letterView"); document.getElementById("replyC2EBox").classList.add("hidden"); syncC2EControls();
-      setStatus(`已記錄信箱：${state.studentEmail}；點選黃色填空更換選項。`);
+      setStatus(`已記錄信箱：${state.studentEmail}；點選黃色填空、綠框量詞或藍框標點更換。`);
+    }
+
+    function makeSlotButton(slotId, labelText, extraClass = "") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `blank-btn ${extraClass} ${state.activeBlank === slotId ? "selected" : ""}`.trim();
+      btn.textContent = labelText;
+      btn.onclick = () => { state.activeBlank = slotId; renderLetterLines(); renderPicker(); updateC2EPrompt(); };
+      return btn;
     }
 
     function renderLetterLines() {
-      const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
+      const gradeData = getGradeData();
       const container = document.getElementById("letterLines");
       container.innerHTML = "";
 
-      gradeData.lines.forEach(line => {
+      gradeData.lines.forEach((line, lineIdx) => {
         const row = document.createElement("div"); row.className = "line-row";
         const en = document.createElement("div"); en.className = "en-line";
 
         const rawSegs = (line.segments || []).map(s => ({ text: s.text }));
         const rawAfter = (line.afterSegments || []).map(s => ({ text: s.text }));
-        const isQLine = line.blankId === "question" || (line.zh || "").includes("？");
 
-        if (isGiftSlot(line.blankId) && rawSegs.length) {
-          rawSegs[rawSegs.length - 1].text = stripTrailingArticleText(rawSegs[rawSegs.length - 1].text);
-        }
-        if (isGiftSlot(line.blankId2) && rawAfter.length) {
-          rawAfter[rawAfter.length - 1].text = stripTrailingArticleText(rawAfter[rawAfter.length - 1].text);
-        }
+        if (isGiftSlot(line.blankId) && rawSegs.length) rawSegs[rawSegs.length - 1].text = stripTrailingArticleText(rawSegs[rawSegs.length - 1].text);
+        if (isGiftSlot(line.blankId2) && rawAfter.length) rawAfter[rawAfter.length - 1].text = stripTrailingArticleText(rawAfter[rawAfter.length - 1].text);
 
         en.innerHTML = renderPlainSegments(rawSegs);
 
-        const slots = [
-          { id: line.blankId, insertAfter: true },
-          { id: line.blankId2, insertAfter: false }
-        ].filter(s => Boolean(s.id));
-
-        slots.forEach(slot => {
-          const blankId = slot.id;
-          const rawVal = state.answers[blankId] || "?";
-
-          if (isGiftSlot(blankId)) {
-            const formatted = formatNounPhrase(rawVal, true);
-            const parts = formatted.split(" ");
-            if (parts[0] === "a" || parts[0] === "an") {
-              const artSpan = document.createElement("span");
-              artSpan.textContent = parts[0];
-              en.appendChild(artSpan);
-            }
-          }
-
-          const btn = document.createElement("button"); btn.type = "button";
-          btn.className = "blank-btn" + (state.activeBlank === blankId ? " selected" : "");
-          if (blankId === "question") btn.textContent = ensureQuestionMark(rawVal, true);
-          else if (blankId === "wish") btn.textContent = formatWishPhrase(rawVal);
-          else if (isGiftSlot(blankId)) btn.textContent = formatNounPhrase(rawVal, false);
-          else btn.textContent = rawVal;
-
-          btn.onclick = () => { state.activeBlank = blankId; renderLetterLines(); renderPicker(); updateC2EPrompt(); };
-          en.appendChild(btn);
-
-          if (slot.insertAfter && rawAfter.length) {
-            const after = document.createElement("span"); after.innerHTML = renderPlainSegments(rawAfter); en.appendChild(after);
-          }
-        });
+        if (line.quantId) {
+          const qVal = state.answers[line.quantId] || "none";
+          en.appendChild(makeSlotButton(line.quantId, qVal === "none" ? "[自動]" : qVal, "quant-btn"));
+        }
+        if (line.blankId) {
+          const val1 = state.answers[line.blankId] || "?";
+          const txt1 = line.blankId === "question" ? ensureQuestionMark(val1, true) : val1;
+          en.appendChild(makeSlotButton(line.blankId, txt1));
+        }
+        if (rawAfter.length) {
+          const after = document.createElement("span"); after.innerHTML = renderPlainSegments(rawAfter); en.appendChild(after);
+        }
+        if (line.quantId2) {
+          const qVal2 = state.answers[line.quantId2] || "none";
+          en.appendChild(makeSlotButton(line.quantId2, qVal2 === "none" ? "[自動]" : qVal2, "quant-btn"));
+        }
+        if (line.blankId2) {
+          const val2 = state.answers[line.blankId2] || "?";
+          en.appendChild(makeSlotButton(line.blankId2, val2));
+        }
+        if (line.punctId) {
+          const pKey = `${line.punctId}__${lineIdx}`;
+          en.appendChild(makeSlotButton(pKey, state.answers[pKey] || line.defaultPunct || ".", "punct-btn"));
+        }
 
         const zh = document.createElement("div");
         zh.className = "zh-line" + (showZh && line.zh ? "" : " hidden");
-        zh.textContent = isQLine && !(line.zh || "").endsWith("？") ? `${line.zh || ""}？` : (line.zh || "");
+        zh.textContent = line.zh || "";
         row.appendChild(en); row.appendChild(zh); container.appendChild(row);
       });
     }
 
     function renderPicker() {
-      const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
+      const gradeData = getGradeData();
       const grid = document.getElementById("pickerGrid"); const title = document.getElementById("pickerTitle");
       grid.innerHTML = "";
       if (!state.activeBlank) return;
-      const opts = (gradeData.options && gradeData.options[state.activeBlank]) || [];
-      title.textContent = `選擇「${state.activeBlank}」的選項（共 ${opts.length} 組）：`;
+      const optionKey = state.activeBlank.includes("__") ? state.activeBlank.split("__")[0] : state.activeBlank;
+      const opts = (gradeData.options && gradeData.options[optionKey]) || [];
+      title.textContent = `選擇「${optionKey}」的選項（共 ${opts.length} 組）：`;
       opts.forEach((opt, i) => {
         const key = `${state.activeBlank}_${i}`;
         const isRevealed = !c2eChallenge || Boolean(revealedOptions[key]) || state.answers[state.activeBlank] === opt.value;
         const card = document.createElement("div");
         card.className = "option-card" + (state.answers[state.activeBlank] === opt.value ? " active" : "");
-        const displayVal = state.activeBlank === "question" ? ensureQuestionMark(opt.value, true) : opt.value;
+        const displayVal = optionKey === "question" ? ensureQuestionMark(opt.value, true) : opt.value;
         const enHtml = isRevealed ? `<div class="option-en">${displayVal}</div>` : `<div class="option-en masked">點選揭曉英文</div>`;
         card.innerHTML = `<div style="font-size:15px;">${opt.zh || opt.label}</div>${enHtml}`;
         card.onclick = () => {
@@ -1493,10 +1471,11 @@
     }
 
     function updateC2EPrompt() {
-      const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
-      const opts = (gradeData.options && gradeData.options[state.activeBlank]) || [];
+      const gradeData = getGradeData();
+      const optionKey = state.activeBlank && state.activeBlank.includes("__") ? state.activeBlank.split("__")[0] : state.activeBlank;
+      const opts = (gradeData.options && gradeData.options[optionKey]) || [];
       const current = opts.find(o => o.value === state.answers[state.activeBlank]);
-      const displayVal = current ? (state.activeBlank === "question" ? ensureQuestionMark(current.value, true) : current.value) : "";
+      const displayVal = current ? (optionKey === "question" ? ensureQuestionMark(current.value, true) : current.value) : "";
       document.getElementById("c2ePrompt").textContent = current ? `中翻英挑戰：${current.zh || ""} ➔ 英文「${displayVal}」` : "中翻英挑戰：請選擇填空";
     }
 
@@ -1510,50 +1489,42 @@
       const normalized = String(value).replace(/\s*&\s*/g, " & ");
       if (VALUE_ZH_MAP[value]) return VALUE_ZH_MAP[value];
       if (VALUE_ZH_MAP[normalized]) return VALUE_ZH_MAP[normalized];
-      const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades.low;
-      const opts = (gradeData.options && gradeData.options[blankId]) || [];
+      const opts = (getGradeData().options && getGradeData().options[blankId]) || [];
       const found = opts.find(o => o.value === value);
       return (found && found.zh) || value;
     }
 
     function buildStudentPairs() {
-      const gradeData = (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
-      const pairs = gradeData.lines.map(line => {
+      const gradeData = getGradeData();
+      const pairs = gradeData.lines.map((line, lineIdx) => {
         const segs = (line.segments || []).map(s => s.text);
         const afterSegs = (line.afterSegments || []).map(s => s.text);
         const firstBlank = line.blankId;
         const secondBlank = line.blankId2;
         const val1 = firstBlank ? (state.answers[firstBlank] || "___") : "";
         const val2 = secondBlank ? (state.answers[secondBlank] || "___") : "";
+        const q1 = line.quantId ? state.answers[line.quantId] : "none";
+        const q2 = line.quantId2 ? state.answers[line.quantId2] : "none";
         const isQLine = firstBlank === "question" || (line.zh || "").includes("？");
 
-        if (isGiftSlot(firstBlank) && segs.length) {
-          segs[segs.length - 1] = stripTrailingArticleText(segs[segs.length - 1]);
-        }
-        if (isGiftSlot(secondBlank) && afterSegs.length) {
-          afterSegs[afterSegs.length - 1] = stripTrailingArticleText(afterSegs[afterSegs.length - 1]);
-        }
+        if (isGiftSlot(firstBlank) && segs.length) segs[segs.length - 1] = stripTrailingArticleText(segs[segs.length - 1]);
+        if (isGiftSlot(secondBlank) && afterSegs.length) afterSegs[afterSegs.length - 1] = stripTrailingArticleText(afterSegs[afterSegs.length - 1]);
 
         const parts = [...segs];
-        if (firstBlank) {
-          parts.push(isGiftSlot(firstBlank) ? formatNounPhrase(val1, true) : val1);
-        }
+        if (firstBlank) parts.push(isGiftSlot(firstBlank) ? composeQuantifiedNoun(q1, val1, firstBlank) : val1);
         parts.push(...afterSegs);
-        if (secondBlank) {
-          parts.push(isGiftSlot(secondBlank) ? formatNounPhrase(val2, true) : val2);
-        }
+        if (secondBlank) parts.push(isGiftSlot(secondBlank) ? composeQuantifiedNoun(q2, val2, secondBlank) : val2);
 
-        let en = parts.join(" ").replace(/\s+([.,!?])/g, "$1").replace(/\s+/g, " ").trim();
-        if (firstBlank === "wish") {
-          en = `My wish is ${formatWishPhrase(val1)}.`;
-        }
-        en = ensureQuestionMark(en, isQLine);
+        let en = parts.join(" ").replace(/\s+([.,!?…])/g, "$1").replace(/\s+/g, " ").trim();
+        if (firstBlank === "wish") en = `My wish is ${composeQuantifiedNoun(q1, val1, "wish")}`;
+        const pKey = line.punctId ? `${line.punctId}__${lineIdx}` : "";
+        const punctVal = pKey ? (state.answers[pKey] || line.defaultPunct) : (isQLine ? "?" : "");
+        if (punctVal || isQLine) en = applyPunct(en, punctVal, isQLine);
 
         let zh = line.zh || "";
         if (firstBlank) zh = zh.replace("……", getOptionZh(firstBlank, val1));
         if (secondBlank) zh = zh.replace("……", getOptionZh(secondBlank, val2));
         if (firstBlank === "question") zh = ensureQuestionMark(`我想問：${getOptionZh("question", state.answers.question)}`, true);
-        else if (isQLine && !zh.endsWith("？")) zh = `${zh}？`;
         return { en, zh };
       });
       pairs.push({ en: `Love, ${state.studentName}`, zh: `敬上，${state.studentName}` });
@@ -1567,17 +1538,17 @@
         { en: `Ho ho ho! Thank you for your letter from Long-An Elementary School.`, zh: `呵呵呵！謝謝你從龍安國小寄來的信。` }
       ];
       if (state.gradeGroup === "low") {
-        const giftPhrase = formatNounPhrase(a.gift || "teddy bear", true);
+        const giftPhrase = composeQuantifiedNoun(a.giftQuant, a.gift || "teddy bear", "gift");
         pairs.push({ en: `You are ${a.age || "seven"} years old, love ${a.like || "snow"}, and want ${giftPhrase}.`, zh: `你今年${getOptionZh("age", a.age)}，喜歡${getOptionZh("like", a.like)}，還想要${getOptionZh("gift", a.gift)}。` });
-        pairs.push({ en: `The elves are crafting ${formatNounPhrase(a.gift || "gift", true)} for you!`, zh: `精靈們正在為你準備特別的${getOptionZh("gift", a.gift)}！` });
+        pairs.push({ en: `The elves are crafting ${composeQuantifiedNoun(a.giftQuant, a.gift || "gift", "gift")} for you!`, zh: `精靈們正在為你準備特別的${getOptionZh("gift", a.gift)}！` });
       } else if (state.gradeGroup === "mid") {
-        const giftPhrase = formatNounPhrase(a.gift || "book", true);
-        const famGiftPhrase = formatNounPhrase(a.familyGift || "scarf", true);
+        const giftPhrase = composeQuantifiedNoun(a.giftQuant, a.gift || "book", "gift");
+        const famGiftPhrase = composeQuantifiedNoun(a.familyQuant, a.familyGift || "scarf", "familyGift");
         pairs.push({ en: `Being a ${a.trait || "good"} kid is the best gift of all!`, zh: `當一個${getOptionZh("trait", a.trait)}的孩子就是最棒的禮物！` });
         pairs.push({ en: `I will bring you ${giftPhrase} and ${famGiftPhrase} for your ${a.family || "mom"}.`, zh: `我會帶${getOptionZh("gift", a.gift)}給你，也會帶${getOptionZh("familyGift", a.familyGift)}給你的${getOptionZh("family", a.family)}。` });
       } else {
         pairs.push({ en: `Working hard on ${a.effort || "learning English"} shows how strong your spirit is!`, zh: `你今年努力${getOptionZh("effort", a.effort)}，展現了很棒的毅力！` });
-        pairs.push({ en: `I hope your wish for ${formatWishPhrase(a.wish || "good health for my family")} comes true soon.`, zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。` });
+        pairs.push({ en: `I hope your wish for ${composeQuantifiedNoun(a.giftQuant, a.wish || "good health for my family", "wish")} comes true soon.`, zh: `希望你「${getOptionZh("wish", a.wish)}」的願望很快實現。` });
       }
       const q = (a.question || "").toLowerCase();
       let qReplyEn = "Keep asking great questions and stay curious!";
