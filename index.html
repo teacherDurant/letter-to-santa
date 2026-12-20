@@ -929,6 +929,14 @@
       santaReplyPlain: ""
     };
 
+    function cleanZhHint(text) {
+      return String(text || "")
+        .replace(/（可選(?:冠詞\/)?(?:量詞與)?標點）/g, "")
+        .replace(/\(可選(?:冠詞\/)?(?:量詞與)?標點\)/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function getGradeData() {
       return (DB.grades && DB.grades[state.gradeGroup]) || FALLBACK_DATA.grades[state.gradeGroup] || FALLBACK_DATA.grades.low;
     }
@@ -1439,8 +1447,9 @@
         }
 
         const zh = document.createElement("div");
-        zh.className = "zh-line" + (showZh && line.zh ? "" : " hidden");
-        zh.textContent = line.zh || "";
+        const cleanZh = cleanZhHint(line.zh || "");
+        zh.className = "zh-line" + (showZh && cleanZh ? "" : " hidden");
+        zh.textContent = cleanZh;
         row.appendChild(en); row.appendChild(zh); container.appendChild(row);
       });
     }
@@ -1521,7 +1530,7 @@
         const punctVal = pKey ? (state.answers[pKey] || line.defaultPunct) : (isQLine ? "?" : "");
         if (punctVal || isQLine) en = applyPunct(en, punctVal, isQLine);
 
-        let zh = line.zh || "";
+        let zh = cleanZhHint(line.zh || "");
         if (firstBlank) zh = zh.replace("……", getOptionZh(firstBlank, val1));
         if (secondBlank) zh = zh.replace("……", getOptionZh(secondBlank, val2));
         if (firstBlank === "question") zh = ensureQuestionMark(`我想問：${getOptionZh("question", state.answers.question)}`, true);
@@ -1573,8 +1582,9 @@
       container.innerHTML = pairs.map(p => {
         const enClass = replyMaskEnglish ? "bilingual-en masked" : "bilingual-en";
         const enText = replyMaskEnglish ? "（點上方顯示英文或按朗讀）" : p.en;
-        const zhClass = (showZh && p.zh) ? "zh-line" : "zh-line hidden";
-        return `<div class="bilingual-item"><div class="${enClass}">${enText}</div><div class="${zhClass}">${p.zh || ""}</div></div>`;
+        const cleanZh = cleanZhHint(p.zh || "");
+        const zhClass = (showZh && cleanZh) ? "zh-line" : "zh-line hidden";
+        return `<div class="bilingual-item"><div class="${enClass}">${enText}</div><div class="${zhClass}">${cleanZh}</div></div>`;
       }).join("");
     }
 
